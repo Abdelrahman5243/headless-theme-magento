@@ -12,15 +12,19 @@
     "codegen": "graphql-codegen"
   },
   "dependencies": {
+    "@apollo/client": "^4.3.7",
     "graphql": "^16.15.0",
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "rxjs": "^7.8.2",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "^7.4.6",
     "@graphql-codegen/client-preset": "^6.2.3",
+    "@graphql-codegen/fragment-matcher": "^7.1.1",
     "@graphql-typed-document-node/core": "^3.2.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",

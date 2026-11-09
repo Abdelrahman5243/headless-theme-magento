@@ -3,6 +3,7 @@ import { LOCALES, type Locale } from "@/lib/config/store";
 /** The only place storefront URLs are built. */
 export const routes = {
   home: (locale: Locale) => `/${locale}`,
+  cart: (locale: Locale) => `/${locale}/cart`,
   product: (locale: Locale, urlKey: string) => `/${locale}/product/${urlKey}`,
   category: (locale: Locale, urlPath: string, page = 1) =>
     `/${locale}/category/${urlPath}${page > 1 ? `?page=${page}` : ""}`,

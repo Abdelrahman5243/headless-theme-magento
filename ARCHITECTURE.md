@@ -847,6 +847,13 @@ Do not introduce complexity for hypothetical future requirements.
 | Apollo Cache             | Isolated per Store View      |
 | Multi-tenancy            | Not supported                |
 | Dynamic Store Resolution | Not supported                |
+| Root Layout              | `app/[locale]/layout.tsx` (sets `lang`/`dir`); no `app/layout.tsx` |
+| GraphQL Types            | Codegen client preset from local `schema.graphql` snapshot (`npm run schema:fetch`, `npm run codegen`) |
+| Browser → Magento        | Apollo → `/api/graphql` proxy (Store header from `X-Locale`, session IDs injected server-side) |
+| Guest Cart ID            | httpOnly cookie `cart_id`; client sends `CART_SESSION_ID` placeholder, never selects `Cart.id` |
+| Partial Prefetching      | Disabled, so unknown products return a real 404 |
+| Category Pagination      | `?page=N`; unknown category / page is a soft 404 (200 + `noindex`) |
+| Locale Switching         | Pages declare hreflang alternates resolved by sku/uid; switcher follows them |
 
 ---
 

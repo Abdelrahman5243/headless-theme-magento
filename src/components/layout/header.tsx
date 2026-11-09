@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CartCount } from "@/features/cart";
 import { CategoryNav, getCategoryTree } from "@/features/catalog";
 import type { Locale } from "@/lib/config/store";
 import { routes } from "@/lib/routes";
@@ -13,6 +14,7 @@ export async function Header({ locale }: { locale: Locale }) {
       <nav aria-label="Categories">
         <CategoryNav locale={locale} categories={categories} />
       </nav>
+      <CartCount locale={locale} />
       <LanguageSwitcher current={locale} />
     </header>
   );

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Geist, Noto_Sans_Arabic } from "next/font/google";
 import { Header } from "@/components/layout/header";
 import { getServerEnv } from "@/lib/config/env";
+import { AppApolloProvider } from "@/lib/graphql/client/apollo-provider";
 import { getStoreConfig, isLocale, LOCALES } from "@/lib/config/store";
 import "../globals.css";
 
@@ -39,8 +40,10 @@ export default async function LocaleLayout({
       className={`${geist.variable} ${notoArabic.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <Header locale={locale} />
-        {children}
+        <AppApolloProvider locale={locale}>
+          <Header locale={locale} />
+          {children}
+        </AppApolloProvider>
       </body>
     </html>
   );

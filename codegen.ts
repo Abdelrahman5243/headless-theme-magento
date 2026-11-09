@@ -18,6 +18,10 @@ const config: CodegenConfig = {
         useTypeImports: true,
       },
     },
+    // Interface/union map required by Apollo's InMemoryCache.
+    "src/lib/graphql/generated/possible-types.ts": {
+      plugins: ["fragment-matcher"],
+    },
   },
 };
 

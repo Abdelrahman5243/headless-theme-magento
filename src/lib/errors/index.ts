@@ -47,6 +47,17 @@ export class MagentoError extends Error {
   }
 }
 
+/** Single classification rule for GraphQL errors (server fetch and Apollo). */
+export function classifyGraphQLErrors(
+  errors: readonly GraphQLErrorItem[],
+): Extract<MagentoErrorKind, "graphql" | "authentication"> {
+  return errors.some(
+    (e) => e.extensions?.category === MAGENTO_ERROR_CATEGORY.authorization,
+  )
+    ? "authentication"
+    : "graphql";
+}
+
 export function isMagentoError(error: unknown): error is MagentoError {
   return error instanceof MagentoError;
 }

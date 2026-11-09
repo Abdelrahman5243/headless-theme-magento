@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AddToCartButton } from "@/features/cart";
 import {
   getProduct,
   getProductAlternates,
@@ -59,6 +60,7 @@ export default async function ProductPage({
   return (
     <main>
       <h1>{product.name}</h1>
+      {product.sku && <AddToCartButton sku={product.sku} />}
       <pre>{JSON.stringify(product, null, 2)}</pre>
     </main>
   );

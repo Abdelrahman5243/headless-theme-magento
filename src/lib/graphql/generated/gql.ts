@@ -14,6 +14,12 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n  mutation AddToCart($cartId: String!, $sku: String!, $quantity: Float!) {\n    addProductsToCart(\n      cartId: $cartId\n      cartItems: [{ sku: $sku, quantity: $quantity }]\n    ) {\n      cart {\n        ...CartFields\n      }\n      user_errors {\n        code\n        message\n      }\n    }\n  }\n": typeof types.AddToCartDocument,
+    "\n  mutation CreateGuestCart {\n    createGuestCart {\n      cart {\n        id\n      }\n    }\n  }\n": typeof types.CreateGuestCartDocument,
+    "\n  mutation RemoveCartItem($cartId: String!, $itemUid: ID!) {\n    removeItemFromCart(input: { cart_id: $cartId, cart_item_uid: $itemUid }) {\n      cart {\n        ...CartFields\n      }\n    }\n  }\n": typeof types.RemoveCartItemDocument,
+    "\n  mutation UpdateCartItem($cartId: String!, $itemUid: ID!, $quantity: Float!) {\n    updateCartItems(\n      input: {\n        cart_id: $cartId\n        cart_items: [{ cart_item_uid: $itemUid, quantity: $quantity }]\n      }\n    ) {\n      cart {\n        ...CartFields\n      }\n    }\n  }\n": typeof types.UpdateCartItemDocument,
+    "\n  fragment CartFields on Cart {\n    total_quantity\n    prices {\n      subtotal_excluding_tax { value currency }\n      grand_total { value currency }\n    }\n    items {\n      uid\n      quantity\n      product {\n        uid\n        sku\n        name\n        url_key\n        small_image { url label }\n      }\n      prices {\n        price { value currency }\n        row_total { value currency }\n      }\n    }\n  }\n": typeof types.CartFieldsFragmentDoc,
+    "\n  query Cart($cartId: String!) {\n    cart(cart_id: $cartId) {\n      ...CartFields\n    }\n  }\n": typeof types.CartDocument,
     "\n  query ProductUrlKeyBySku($sku: String!) {\n    products(filter: { sku: { eq: $sku } }, pageSize: 1) {\n      items {\n        url_key\n      }\n    }\n  }\n": typeof types.ProductUrlKeyBySkuDocument,
     "\n  query CategoryUrlPathByUid($uid: String!) {\n    categoryList(filters: { category_uid: { eq: $uid } }) {\n      url_path\n    }\n  }\n": typeof types.CategoryUrlPathByUidDocument,
     "\n  query CategoryPage($urlPath: String!, $pageSize: Int!, $currentPage: Int!) {\n    categoryList(filters: { url_path: { eq: $urlPath } }) {\n      uid\n      name\n      url_path\n      meta_title\n      meta_description\n      description\n    }\n    products(\n      filter: { category_url_path: { eq: $urlPath } }\n      pageSize: $pageSize\n      currentPage: $currentPage\n    ) {\n      total_count\n      page_info {\n        current_page\n        page_size\n        total_pages\n      }\n      items {\n        ...ProductCard\n      }\n    }\n  }\n": typeof types.CategoryPageDocument,
@@ -27,6 +33,12 @@ type Documents = {
     "\n  query StoreConfig {\n    storeConfig {\n      store_code\n      store_name\n      locale\n      base_currency_code\n    }\n  }\n": typeof types.StoreConfigDocument,
 };
 const documents: Documents = {
+    "\n  mutation AddToCart($cartId: String!, $sku: String!, $quantity: Float!) {\n    addProductsToCart(\n      cartId: $cartId\n      cartItems: [{ sku: $sku, quantity: $quantity }]\n    ) {\n      cart {\n        ...CartFields\n      }\n      user_errors {\n        code\n        message\n      }\n    }\n  }\n": types.AddToCartDocument,
+    "\n  mutation CreateGuestCart {\n    createGuestCart {\n      cart {\n        id\n      }\n    }\n  }\n": types.CreateGuestCartDocument,
+    "\n  mutation RemoveCartItem($cartId: String!, $itemUid: ID!) {\n    removeItemFromCart(input: { cart_id: $cartId, cart_item_uid: $itemUid }) {\n      cart {\n        ...CartFields\n      }\n    }\n  }\n": types.RemoveCartItemDocument,
+    "\n  mutation UpdateCartItem($cartId: String!, $itemUid: ID!, $quantity: Float!) {\n    updateCartItems(\n      input: {\n        cart_id: $cartId\n        cart_items: [{ cart_item_uid: $itemUid, quantity: $quantity }]\n      }\n    ) {\n      cart {\n        ...CartFields\n      }\n    }\n  }\n": types.UpdateCartItemDocument,
+    "\n  fragment CartFields on Cart {\n    total_quantity\n    prices {\n      subtotal_excluding_tax { value currency }\n      grand_total { value currency }\n    }\n    items {\n      uid\n      quantity\n      product {\n        uid\n        sku\n        name\n        url_key\n        small_image { url label }\n      }\n      prices {\n        price { value currency }\n        row_total { value currency }\n      }\n    }\n  }\n": types.CartFieldsFragmentDoc,
+    "\n  query Cart($cartId: String!) {\n    cart(cart_id: $cartId) {\n      ...CartFields\n    }\n  }\n": types.CartDocument,
     "\n  query ProductUrlKeyBySku($sku: String!) {\n    products(filter: { sku: { eq: $sku } }, pageSize: 1) {\n      items {\n        url_key\n      }\n    }\n  }\n": types.ProductUrlKeyBySkuDocument,
     "\n  query CategoryUrlPathByUid($uid: String!) {\n    categoryList(filters: { category_uid: { eq: $uid } }) {\n      url_path\n    }\n  }\n": types.CategoryUrlPathByUidDocument,
     "\n  query CategoryPage($urlPath: String!, $pageSize: Int!, $currentPage: Int!) {\n    categoryList(filters: { url_path: { eq: $urlPath } }) {\n      uid\n      name\n      url_path\n      meta_title\n      meta_description\n      description\n    }\n    products(\n      filter: { category_url_path: { eq: $urlPath } }\n      pageSize: $pageSize\n      currentPage: $currentPage\n    ) {\n      total_count\n      page_info {\n        current_page\n        page_size\n        total_pages\n      }\n      items {\n        ...ProductCard\n      }\n    }\n  }\n": types.CategoryPageDocument,
@@ -54,6 +66,30 @@ const documents: Documents = {
  */
 export function graphql(source: string): unknown;
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation AddToCart($cartId: String!, $sku: String!, $quantity: Float!) {\n    addProductsToCart(\n      cartId: $cartId\n      cartItems: [{ sku: $sku, quantity: $quantity }]\n    ) {\n      cart {\n        ...CartFields\n      }\n      user_errors {\n        code\n        message\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation AddToCart($cartId: String!, $sku: String!, $quantity: Float!) {\n    addProductsToCart(\n      cartId: $cartId\n      cartItems: [{ sku: $sku, quantity: $quantity }]\n    ) {\n      cart {\n        ...CartFields\n      }\n      user_errors {\n        code\n        message\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateGuestCart {\n    createGuestCart {\n      cart {\n        id\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation CreateGuestCart {\n    createGuestCart {\n      cart {\n        id\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RemoveCartItem($cartId: String!, $itemUid: ID!) {\n    removeItemFromCart(input: { cart_id: $cartId, cart_item_uid: $itemUid }) {\n      cart {\n        ...CartFields\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation RemoveCartItem($cartId: String!, $itemUid: ID!) {\n    removeItemFromCart(input: { cart_id: $cartId, cart_item_uid: $itemUid }) {\n      cart {\n        ...CartFields\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateCartItem($cartId: String!, $itemUid: ID!, $quantity: Float!) {\n    updateCartItems(\n      input: {\n        cart_id: $cartId\n        cart_items: [{ cart_item_uid: $itemUid, quantity: $quantity }]\n      }\n    ) {\n      cart {\n        ...CartFields\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateCartItem($cartId: String!, $itemUid: ID!, $quantity: Float!) {\n    updateCartItems(\n      input: {\n        cart_id: $cartId\n        cart_items: [{ cart_item_uid: $itemUid, quantity: $quantity }]\n      }\n    ) {\n      cart {\n        ...CartFields\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment CartFields on Cart {\n    total_quantity\n    prices {\n      subtotal_excluding_tax { value currency }\n      grand_total { value currency }\n    }\n    items {\n      uid\n      quantity\n      product {\n        uid\n        sku\n        name\n        url_key\n        small_image { url label }\n      }\n      prices {\n        price { value currency }\n        row_total { value currency }\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment CartFields on Cart {\n    total_quantity\n    prices {\n      subtotal_excluding_tax { value currency }\n      grand_total { value currency }\n    }\n    items {\n      uid\n      quantity\n      product {\n        uid\n        sku\n        name\n        url_key\n        small_image { url label }\n      }\n      prices {\n        price { value currency }\n        row_total { value currency }\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Cart($cartId: String!) {\n    cart(cart_id: $cartId) {\n      ...CartFields\n    }\n  }\n"): (typeof documents)["\n  query Cart($cartId: String!) {\n    cart(cart_id: $cartId) {\n      ...CartFields\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
