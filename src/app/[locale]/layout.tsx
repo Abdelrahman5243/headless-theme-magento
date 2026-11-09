@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Geist, Noto_Sans_Arabic } from "next/font/google";
+import { Header } from "@/components/layout/header";
+import { getServerEnv } from "@/lib/config/env";
 import { getStoreConfig, isLocale, LOCALES } from "@/lib/config/store";
 import "../globals.css";
 
@@ -10,9 +12,12 @@ const notoArabic = Noto_Sans_Arabic({
   subsets: ["arabic"],
 });
 
-export const metadata: Metadata = {
-  title: "Your Store",
-};
+export function generateMetadata(): Metadata {
+  return {
+    metadataBase: new URL(getServerEnv().SITE_URL),
+    title: "Your Store",
+  };
+}
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -33,7 +38,10 @@ export default async function LocaleLayout({
       dir={direction}
       className={`${geist.variable} ${notoArabic.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <Header locale={locale} />
+        {children}
+      </body>
     </html>
   );
 }

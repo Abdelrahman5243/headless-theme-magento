@@ -9,27 +9,44 @@ export type MagentoErrorKind =
   | "authentication"
   | "business";
 
+/** Values of `extensions.category` that Magento puts on GraphQL errors. */
+export const MAGENTO_ERROR_CATEGORY = {
+  authorization: "graphql-authorization",
+  input: "graphql-input",
+  noSuchEntity: "graphql-no-such-entity",
+} as const;
+
+export type GraphQLErrorItem = {
+  message: string;
+  extensions?: { category?: string };
+};
+
 export class MagentoError extends Error {
   readonly kind: MagentoErrorKind;
   readonly status?: number;
-  readonly details?: unknown;
+  readonly graphqlErrors: GraphQLErrorItem[];
 
   constructor(
     kind: MagentoErrorKind,
     message: string,
-    options: { status?: number; details?: unknown; cause?: unknown } = {},
+    options: {
+      status?: number;
+      graphqlErrors?: GraphQLErrorItem[];
+      cause?: unknown;
+    } = {},
   ) {
     super(message, { cause: options.cause });
     this.name = "MagentoError";
     this.kind = kind;
     this.status = options.status;
-    this.details = options.details;
+    this.graphqlErrors = options.graphqlErrors ?? [];
+  }
+
+  hasCategory(category: string): boolean {
+    return this.graphqlErrors.some((e) => e.extensions?.category === category);
   }
 }
 
 export function isMagentoError(error: unknown): error is MagentoError {
   return error instanceof MagentoError;
 }
-
-/** Magento marks auth failures with this GraphQL extension category. */
-export const MAGENTO_AUTH_CATEGORY = "graphql-authorization";

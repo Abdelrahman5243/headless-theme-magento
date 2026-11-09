@@ -3,8 +3,8 @@
  * No other module may define Store View codes.
  */
 export const STORE_CONFIG = {
-  en: { locale: "en", storeCode: "default", direction: "ltr" },
-  ar: { locale: "ar", storeCode: "arabic", direction: "rtl" },
+  en: { locale: "en", storeCode: "default", direction: "ltr", label: "English" },
+  ar: { locale: "ar", storeCode: "arabic", direction: "rtl", label: "العربية" },
 } as const;
 
 export type Locale = keyof typeof STORE_CONFIG;

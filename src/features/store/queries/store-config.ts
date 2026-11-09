@@ -1,4 +1,6 @@
-export const STORE_CONFIG_QUERY = /* GraphQL */ `
+import { graphql } from "@/lib/graphql/generated";
+
+export const StoreConfigQuery = graphql(`
   query StoreConfig {
     storeConfig {
       store_code
@@ -7,14 +9,4 @@ export const STORE_CONFIG_QUERY = /* GraphQL */ `
       base_currency_code
     }
   }
-`;
-
-// TODO: replace with GraphQL Code Generator output once codegen is set up.
-export type StoreConfigQuery = {
-  storeConfig: {
-    store_code: string;
-    store_name: string | null;
-    locale: string | null;
-    base_currency_code: string | null;
-  } | null;
-};
+`);
