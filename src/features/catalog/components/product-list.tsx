@@ -1,31 +1,25 @@
 import { EmptyState } from "@/components/shared/empty-state";
-import { Price } from "@/components/shared/price";
-import { Link } from "@/i18n/navigation";
 import type { MessageKey } from "@/i18n/types";
-import { routes } from "@/lib/routes";
-import type { ProductCard } from "../types";
+import type { ProductCard as ProductCardData } from "../types";
+import { ProductCard } from "./product-card";
 
 type Props = {
-  products: ProductCard[];
+  products: ProductCardData[];
   intlLocale: string;
   /** Empty-state message (translation key). */
   emptyMessage: MessageKey;
 };
 
-/** The one product listing: category pages and search results use it. */
+/** The one product grid: category pages and search results use it. */
 export function ProductList({ products, intlLocale, emptyMessage }: Props) {
   if (products.length === 0) return <EmptyState message={emptyMessage} />;
 
   return (
-    <ul className="mt-4 flex flex-col gap-2">
-      {products.map((product) => (
-        <li key={product.uid} className="flex gap-3">
-          {product.url_key ? (
-            <Link href={routes.product(product.url_key)}>{product.name}</Link>
-          ) : (
-            <span>{product.name}</span>
-          )}
-          <Price money={product.price_range.minimum_price.final_price} intlLocale={intlLocale} />
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+      {products.map((product, index) => (
+        <li key={product.uid}>
+          {/* First row is above the fold on mobile: load eagerly for LCP. */}
+          <ProductCard product={product} intlLocale={intlLocale} priority={index < 2} />
         </li>
       ))}
     </ul>

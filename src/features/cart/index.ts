@@ -4,7 +4,8 @@
  */
 export { CART_SESSION_ID } from "./constants";
 export { AddToCartButton } from "./components/add-to-cart-button";
-export { CartCount } from "./components/cart-count";
+export { CartDrawer } from "./components/cart-drawer";
+export { QuickAddButton } from "./components/quick-add-button";
 export { CartSummary } from "./components/cart-summary";
 export {
   useAddToCart,

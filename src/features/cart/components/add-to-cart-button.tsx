@@ -4,38 +4,53 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { errorMessageKey } from "@/lib/errors/messages";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import type { MessageKey } from "@/i18n/types";
+import { errorMessageKey } from "@/lib/errors/messages";
+import { useUiStore } from "@/store/ui";
 import { cartErrorKey } from "../errors";
 import { useAddToCart } from "../hooks/use-cart";
 
-type Feedback = { tone: "error" | "success"; message: MessageKey } | null;
-
-export function AddToCartButton({ sku }: { sku: string }) {
+/** Product page purchase control: quantity + add; opens the cart drawer. */
+export function AddToCartButton({ sku, withQuantity = false }: { sku: string; withQuantity?: boolean }) {
   const t = useTranslations();
   const { addToCart, loading } = useAddToCart();
-  const [feedback, setFeedback] = useState<Feedback>(null);
+  const openCart = useUiStore((s) => s.setCartOpen);
+  const [quantity, setQuantity] = useState(1);
+  const [error, setError] = useState<MessageKey | null>(null);
 
   async function handleClick() {
-    setFeedback(null);
+    setError(null);
     try {
-      const [userError] = await addToCart(sku);
-      setFeedback(
-        userError
-          ? { tone: "error", message: cartErrorKey(userError.code, t.has) }
-          : { tone: "success", message: "cart.added" },
-      );
-    } catch (error) {
-      setFeedback({ tone: "error", message: errorMessageKey(error) });
+      const [userError] = await addToCart(sku, quantity);
+      if (userError) setError(cartErrorKey(userError.code, t.has));
+      else openCart(true);
+    } catch (e) {
+      setError(errorMessageKey(e));
     }
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <Button onClick={handleClick} loading={loading} loadingLabel={t("common.loading")}>
-        {t("cart.addToCart")}
-      </Button>
-      {feedback && <Alert tone={feedback.tone}>{t(feedback.message)}</Alert>}
+    <div className="flex w-full flex-col gap-3">
+      <div className="flex gap-3">
+        {withQuantity && (
+          <QuantityStepper
+            value={quantity}
+            onChange={setQuantity}
+            disabled={loading}
+            labels={{
+              decrease: t("cart.decrease"),
+              increase: t("cart.increase"),
+              quantity: t("cart.quantity"),
+            }}
+            className="h-12"
+          />
+        )}
+        <Button size="lg" className="flex-1" onClick={handleClick} loading={loading} loadingLabel={t("common.loading")}>
+          {t("cart.addToCart")}
+        </Button>
+      </div>
+      {error && <Alert tone="error">{t(error)}</Alert>}
     </div>
   );
 }

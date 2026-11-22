@@ -4,5 +4,6 @@
   "backHome": "العودة للرئيسية",
   "previous": "السابق",
   "next": "التالي",
-  "pageOf": "صفحة {page} من {total}"
+  "pageOf": "صفحة {page} من {total}",
+  "close": "إغلاق"
 }

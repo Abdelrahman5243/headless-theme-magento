@@ -6,6 +6,7 @@ export const AvailableStoresQuery = graphql(`
     availableStores(useCurrentGroup: true) {
       store_code
       store_name
+      store_group_name
       locale
       is_default_store
       store_sort_order
@@ -20,6 +21,7 @@ export const StoreBrandingQuery = graphql(`
       default_title
       title_prefix
       title_suffix
+      copyright
     }
   }
 `);

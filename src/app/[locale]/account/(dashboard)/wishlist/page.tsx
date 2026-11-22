@@ -17,9 +17,9 @@ export default async function WishlistPage({ params }: Props) {
   if (!(await isWishlistEnabled(locale))) notFound();
   const t = await getTranslations({ locale, namespace: "wishlist" });
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16">
-      <h1 className="py-4 text-2xl font-semibold">{t("title")}</h1>
+    <section className="flex flex-col gap-6">
+      <h1 className="text-xl font-semibold">{t("title")}</h1>
       <WishlistView />
-    </main>
+    </section>
   );
 }

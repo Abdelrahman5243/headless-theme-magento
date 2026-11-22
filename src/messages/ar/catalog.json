@@ -1,5 +1,18 @@
 {
   "inStock": "متوفر",
   "outOfStock": "غير متوفر",
-  "empty": "لا توجد منتجات في هذا القسم حاليًا."
+  "empty": "لا توجد منتجات في هذا القسم حاليًا.",
+  "soldOut": "نفدت الكمية",
+  "percentOff": "خصم {percent}٪",
+  "quickAdd": "أضف {name} إلى السلة",
+  "price": "السعر",
+  "salePrice": "سعر العرض",
+  "regularPrice": "السعر الأصلي",
+  "sku": "رمز المنتج: {sku}",
+  "details": "التفاصيل",
+  "shopByCategory": "تسوّق حسب القسم",
+  "productCount": "{count, plural, =0 {لا توجد منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
+  "viewAll": "عرض الكل",
+  "imageOf": "الصورة {index} من {total}",
+  "showImage": "عرض الصورة {index}"
 }

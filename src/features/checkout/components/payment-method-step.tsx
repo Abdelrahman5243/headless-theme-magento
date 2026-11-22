@@ -32,8 +32,7 @@ export function PaymentMethodStep({ cart }: { cart: CheckoutCartFieldsFragment }
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">{t("checkout.paymentMethod")}</h2>
+    <div className="flex flex-col gap-3">
       <div role="radiogroup" className="flex flex-col gap-2">
         {methods.map((method) => (
           <RadioOption
@@ -47,6 +46,6 @@ export function PaymentMethodStep({ cart }: { cart: CheckoutCartFieldsFragment }
         ))}
       </div>
       {error && <Alert tone="error">{t(error)}</Alert>}
-    </section>
+    </div>
   );
 }

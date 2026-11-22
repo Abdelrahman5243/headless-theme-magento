@@ -1,5 +1,6 @@
 /** Client-safe API. Session helpers live in ./services (server-only). */
 export { AccountLink } from "./components/account-link";
+export { AccountNav } from "./components/account-nav";
 export { AccountEditView } from "./components/account-edit-view";
 export { AddressBookView } from "./components/address-book-view";
 export { AccountView } from "./components/account-view";

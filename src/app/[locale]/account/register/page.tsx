@@ -3,6 +3,7 @@ import { RegisterForm } from "@/features/customer";
 import { getPasswordRules } from "@/features/customer/services/password-rules";
 import { privatePageMetadata } from "@/i18n/metadata";
 import { enterLocale } from "@/i18n/server";
+import { AuthShell } from "@/features/customer/components/auth-shell";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/account/register">) {
   return privatePageMetadata((await params).locale, "customer.register");
@@ -17,9 +18,8 @@ export default async function RegisterPage({ params }: PageProps<"/[locale]/acco
     getPasswordRules(locale),
   ]);
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16">
-      <h1 className="py-4 text-2xl font-semibold">{t("register")}</h1>
+    <AuthShell title={t("register")}>
       <RegisterForm rules={rules} />
-    </main>
+    </AuthShell>
   );
 }

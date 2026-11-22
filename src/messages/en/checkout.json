@@ -26,5 +26,8 @@
     "title": "Thank you for your order",
     "body": "Your order number is {number}. We'll contact you to confirm delivery.",
     "continue": "Continue shopping"
-  }
+  },
+  "items": "{count, plural, one {# item} other {# items}}",
+  "shipping": "Shipping",
+  "edit": "Edit"
 }

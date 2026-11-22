@@ -1,5 +1,18 @@
 {
   "inStock": "In stock",
   "outOfStock": "Out of stock",
-  "empty": "No products in this category yet."
+  "empty": "No products in this category yet.",
+  "soldOut": "Sold out",
+  "percentOff": "−{percent}%",
+  "quickAdd": "Add {name} to cart",
+  "price": "Price",
+  "salePrice": "Sale price",
+  "regularPrice": "Regular price",
+  "sku": "SKU: {sku}",
+  "details": "Details",
+  "shopByCategory": "Shop by category",
+  "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
+  "viewAll": "View all",
+  "imageOf": "Image {index} of {total}",
+  "showImage": "Show image {index}"
 }

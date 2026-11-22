@@ -3,5 +3,15 @@
   "categories": "Categories",
   "cart": "Cart ({count})",
   "signIn": "Sign in",
-  "account": "Hi, {name}"
+  "account": "Hi, {name}",
+  "menu": "Menu",
+  "openMenu": "Open menu",
+  "wishlist": "Wishlist",
+  "accountLink": "Account",
+  "language": "Language",
+  "allIn": "All {name}",
+  "footerShop": "Shop",
+  "footerAccount": "Your account",
+  "skipToContent": "Skip to content",
+  "cartLink": "Cart"
 }

@@ -16,7 +16,7 @@ export default async function CheckoutSuccessPage({
   await enterLocale(locale);
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4">
+    <main className="container-page">
       <Suspense fallback={<LoadingState />}>
         <OrderConfirmation />
       </Suspense>

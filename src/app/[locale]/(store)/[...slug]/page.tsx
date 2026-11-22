@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/shared/page-header";
 import { CmsContent } from "@/features/cms";
 import { getCmsAlternates, getCmsPage } from "@/features/cms/services/get-cms-page";
 import { enterLocale, findLocaleStore } from "@/i18n/server";
@@ -28,10 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: page.meta_title || page.title,
     description: page.meta_description,
-    alternates: {
-      canonical: alternates[locale],
-      languages: toLanguageAlternates(alternates),
-    },
+    alternates: { canonical: alternates[locale], languages: toLanguageAlternates(alternates) },
   };
 }
 
@@ -42,10 +40,8 @@ export default async function CmsRoute({ params }: Props) {
   if (!page) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8">
-      {page.content_heading && (
-        <h1 className="mb-4 text-2xl font-semibold">{page.content_heading}</h1>
-      )}
+    <main className="container-page pb-8">
+      <PageHeader title={page.content_heading || page.title} />
       <CmsContent html={page.content} />
     </main>
   );

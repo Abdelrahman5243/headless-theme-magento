@@ -10,6 +10,18 @@ export const CategoryPageQuery = graphql(`
       meta_title
       meta_description
       description
+      breadcrumbs {
+        category_uid
+        category_name
+        category_url_path
+      }
+      children {
+        uid
+        name
+        url_path
+        include_in_menu
+        position
+      }
     }
     products(
       filter: { category_url_path: { eq: $urlPath } }

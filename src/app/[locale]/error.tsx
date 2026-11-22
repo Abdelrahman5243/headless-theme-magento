@@ -14,7 +14,7 @@ export default function Error({
   retry: () => void;
 }) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4">
+    <main className="container-page">
       <ErrorState error={error} onRetry={retry} showHomeLink />
     </main>
   );

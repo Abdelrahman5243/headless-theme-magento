@@ -27,6 +27,7 @@ function toStoreViews(raw: RawStore[]): StoreView[] {
         locale,
         storeCode: store.store_code!,
         label: store.store_name ?? locale,
+        storeName: store.store_group_name?.trim() || store.store_name || locale,
         intlLocale,
         direction: getDirection(intlLocale),
         isDefault: Boolean(store.is_default_store),
@@ -78,5 +79,6 @@ export async function getStoreBranding(locale: Locale): Promise<StoreBranding> {
     defaultTitle: config?.default_title?.trim() ?? "",
     titlePrefix: config?.title_prefix?.trim() ?? "",
     titleSuffix: config?.title_suffix?.trim() ?? "",
+    copyright: config?.copyright?.trim() ?? "",
   };
 }

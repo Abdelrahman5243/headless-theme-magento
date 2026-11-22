@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { RadioOption } from "@/components/ui/radio-option";
 import { TextField } from "@/components/ui/text-field";
 import {
@@ -94,7 +95,7 @@ export function ShippingAddressForm({ config, cart, signedIn }: Props) {
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       {!signedIn && (
         <>
-          <h2 className="text-lg font-semibold">{t("checkout.contact")}</h2>
+          <h3 className="text-sm font-medium text-muted-foreground">{t("checkout.contact")}</h3>
           <TextField
             name="email"
             label={t("checkout.email")}
@@ -107,8 +108,6 @@ export function ShippingAddressForm({ config, cart, signedIn }: Props) {
           />
         </>
       )}
-
-      <h2 className="text-lg font-semibold">{t("checkout.shippingAddress")}</h2>
 
       {saved.length > 0 && (
         <div role="radiogroup" aria-label={t("address.book.savedAddresses")} className="flex flex-col gap-2">
@@ -134,8 +133,8 @@ export function ShippingAddressForm({ config, cart, signedIn }: Props) {
         <>
           <AddressFields config={config} values={values} errors={errors} onChange={setValues} />
           {signedIn && (
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={saveToBook} onChange={(e) => setSaveToBook(e.target.checked)} />
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox checked={saveToBook} onCheckedChange={(checked) => setSaveToBook(checked === true)} />
               {t("address.book.saveToBook")}
             </label>
           )}
@@ -146,6 +145,7 @@ export function ShippingAddressForm({ config, cart, signedIn }: Props) {
       <div>
         <Button
           type="submit"
+          size="lg"
           loading={savingGuest || savingCustomer}
           loadingLabel={t("common.loading")}
         >

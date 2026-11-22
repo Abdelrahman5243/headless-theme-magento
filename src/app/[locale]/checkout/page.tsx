@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { PageHeader } from "@/components/shared/page-header";
 import { CheckoutView } from "@/features/checkout";
 import { getAddressConfig } from "@/features/address/services/get-address-config";
 import { privatePageMetadata } from "@/i18n/metadata";
@@ -23,8 +24,8 @@ export default async function CheckoutPage({
   ]);
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16">
-      <h1 className="py-4 text-2xl font-semibold">{t("title")}</h1>
+    <main className="container-page pb-8">
+      <PageHeader title={t("title")} />
       <CheckoutView config={config} />
     </main>
   );

@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { PageHeader } from "@/components/shared/page-header";
 import { CartSummary } from "@/features/cart";
 import { privatePageMetadata } from "@/i18n/metadata";
 import { enterLocale } from "@/i18n/server";
@@ -14,8 +15,8 @@ export default async function CartPage({ params }: PageProps<"/[locale]/cart">) 
   const t = await getTranslations({ locale, namespace: "cart" });
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4">
-      <h1 className="py-4 text-2xl font-semibold">{t("title")}</h1>
+    <main className="container-page pb-8">
+      <PageHeader title={t("title")} />
       <CartSummary />
     </main>
   );

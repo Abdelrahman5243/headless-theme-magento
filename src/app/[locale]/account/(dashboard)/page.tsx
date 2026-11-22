@@ -13,9 +13,9 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
   await enterLocale(locale);
   const t = await getTranslations({ locale, namespace: "customer" });
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16">
-      <h1 className="py-4 text-2xl font-semibold">{t("account")}</h1>
+    <section className="flex flex-col gap-6">
+      <h1 className="text-xl font-semibold">{t("orders")}</h1>
       <AccountView />
-    </main>
+    </section>
   );
 }

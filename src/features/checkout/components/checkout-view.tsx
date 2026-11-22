@@ -3,6 +3,7 @@
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
+import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
@@ -11,6 +12,7 @@ import type { AddressConfig } from "@/features/address";
 import { useCustomerSummary } from "@/features/customer/hooks/use-customer";
 import { OrderSummary } from "./order-summary";
 import { PaymentMethodStep } from "./payment-method-step";
+import { CheckoutStep } from "./checkout-step";
 import { ShippingAddressForm } from "./shipping-address-form";
 import { ShippingMethodStep } from "./shipping-method-step";
 
@@ -27,23 +29,35 @@ export function CheckoutView({ config }: { config: AddressConfig }) {
   if (error && !cart) return <ErrorState error={error} onRetry={() => refetch()} />;
   if (!cart || !cart.total_quantity) {
     return (
-      <div>
-        <EmptyState message="cart.empty" />
-        <Link href={routes.home()} className="underline">
-          {t("success.continue")}
-        </Link>
-      </div>
+      <EmptyState
+        message="cart.empty"
+        action={
+          <Button asChild variant="outline">
+            <Link href={routes.home()}>{t("success.continue")}</Link>
+          </Button>
+        }
+      />
     );
   }
 
   const address = cart.shipping_addresses[0];
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
+    <div className="grid gap-10 lg:grid-cols-[1fr_24rem]">
       <div className="flex flex-col gap-8">
-        <ShippingAddressForm config={config} cart={cart} signedIn={customer !== null} />
-        {address && <ShippingMethodStep cart={cart} />}
-        {address?.selected_shipping_method && <PaymentMethodStep cart={cart} />}
+        <CheckoutStep number={1} title={t("shippingAddress")} done={Boolean(address)}>
+          <ShippingAddressForm config={config} cart={cart} signedIn={customer !== null} />
+        </CheckoutStep>
+        {address && (
+          <CheckoutStep number={2} title={t("shippingMethod")} done={Boolean(address.selected_shipping_method)}>
+            <ShippingMethodStep cart={cart} />
+          </CheckoutStep>
+        )}
+        {address?.selected_shipping_method && (
+          <CheckoutStep number={3} title={t("paymentMethod")} done={Boolean(cart.selected_payment_method?.code)}>
+            <PaymentMethodStep cart={cart} />
+          </CheckoutStep>
+        )}
       </div>
       <OrderSummary cart={cart} />
     </div>

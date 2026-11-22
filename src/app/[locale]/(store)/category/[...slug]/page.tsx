@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
-import {
-  getCategoryAlternates,
-  getCategoryPage,
-  ProductList,
-} from "@/features/catalog";
+import { getCategoryAlternates, getCategoryPage, ProductList } from "@/features/catalog";
+import { Link } from "@/i18n/navigation";
 import { enterLocale } from "@/i18n/server";
 import { routes, toLanguageAlternates } from "@/lib/routes";
-import { pageHrefs, parsePageParam } from "@/lib/utils/pagination";
+import { parsePageParam } from "@/lib/utils/pagination";
 
 /**
  * Reads `?page=`, so the route renders per request. `instant = false` lets it
@@ -21,10 +21,7 @@ export const instant = false;
 type Props = PageProps<"/[locale]/category/[...slug]">;
 
 async function resolveRequest({ params, searchParams }: Props) {
-  const [{ locale, slug }, { page: pageParam }] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+  const [{ locale, slug }, { page: pageParam }] = await Promise.all([params, searchParams]);
   const store = await enterLocale(locale);
   const page = parsePageParam(pageParam);
   if (page === null) notFound();
@@ -49,23 +46,49 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function CategoryPage(props: Props) {
-  const { store, data } = await resolveRequest(props);
-  const urlPath = data.category.url_path ?? "";
+  const { locale, store, data } = await resolveRequest(props);
+  const t = await getTranslations({ locale, namespace: "catalog" });
+  const { category } = data;
+  const urlPath = category.url_path ?? "";
+  const subcategories = (category.children ?? [])
+    .filter((c) => c?.include_in_menu && c.url_path)
+    .sort((a, b) => (a!.position ?? 0) - (b!.position ?? 0));
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-semibold">{data.category.name}</h1>
-      <ProductList
-        products={data.products}
-        intlLocale={store.intlLocale}
-        emptyMessage="catalog.empty"
+    <main className="container-page">
+      <Breadcrumbs
+        items={[
+          ...(category.breadcrumbs ?? [])
+            .filter((b) => b?.category_name)
+            .map((b) => ({
+              label: b!.category_name!,
+              href: b!.category_url_path ? routes.category(b!.category_url_path) : undefined,
+            })),
+          { label: category.name ?? "" },
+        ]}
       />
+      <PageHeader title={category.name} description={t("productCount", { count: data.totalCount })} />
+
+      {subcategories.length > 0 && (
+        <ul className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+          {subcategories.map((sub) => (
+            <li key={sub!.uid} className="shrink-0">
+              <Link
+                href={routes.category(sub!.url_path!)}
+                className="inline-flex h-9 items-center rounded-full border px-4 text-sm transition-colors hover:border-foreground"
+              >
+                {sub!.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <ProductList products={data.products} intlLocale={store.intlLocale} emptyMessage="catalog.empty" />
       <Pagination
         currentPage={data.currentPage}
         totalPages={data.totalPages}
-        hrefs={pageHrefs(data.currentPage, data.totalPages, (page) =>
-          routes.category(urlPath, page),
-        )}
+        hrefFor={(page) => routes.category(urlPath, page)}
       />
     </main>
   );

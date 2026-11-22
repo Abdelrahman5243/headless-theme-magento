@@ -45,8 +45,7 @@ export function ShippingMethodStep({ cart }: { cart: CheckoutCartFieldsFragment 
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">{t("checkout.shippingMethod")}</h2>
+    <div className="flex flex-col gap-3">
       {methods.length === 0 ? (
         <EmptyState message="checkout.noShippingMethods" />
       ) : (
@@ -65,6 +64,6 @@ export function ShippingMethodStep({ cart }: { cart: CheckoutCartFieldsFragment 
         </div>
       )}
       {error && <Alert tone="error">{t(error)}</Alert>}
-    </section>
+    </div>
   );
 }

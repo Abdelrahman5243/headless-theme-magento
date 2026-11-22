@@ -14,5 +14,13 @@
     "NOT_SALABLE": "This product can't be purchased right now.",
     "INSUFFICIENT_STOCK": "The requested quantity isn't available.",
     "UNDEFINED": "We couldn't update your cart. Please try again."
-  }
+  },
+  "quantity": "Quantity",
+  "continueShopping": "Continue shopping",
+  "subtotal": "Subtotal",
+  "shippingAtCheckout": "Shipping is calculated at checkout.",
+  "viewCart": "View cart",
+  "openCart": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}",
+  "drawerDescription": "Review the items in your cart.",
+  "removeItem": "Remove {name}"
 }

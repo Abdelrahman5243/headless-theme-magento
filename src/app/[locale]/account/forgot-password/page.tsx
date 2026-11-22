@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { ForgotPasswordForm } from "@/features/customer";
 import { privatePageMetadata } from "@/i18n/metadata";
 import { enterLocale } from "@/i18n/server";
+import { AuthShell } from "@/features/customer/components/auth-shell";
 
 type Props = PageProps<"/[locale]/account/forgot-password">;
 
@@ -14,9 +15,8 @@ export default async function ForgotPasswordPage({ params }: Props) {
   await enterLocale(locale);
   const t = await getTranslations({ locale, namespace: "customer" });
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16">
-      <h1 className="py-4 text-2xl font-semibold">{t("forgotTitle")}</h1>
+    <AuthShell title={t("forgotTitle")}>
       <ForgotPasswordForm />
-    </main>
+    </AuthShell>
   );
 }

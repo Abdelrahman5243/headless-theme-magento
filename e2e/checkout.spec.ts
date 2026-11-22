@@ -11,10 +11,16 @@ test("guest can add to cart and reach a ready-to-place checkout", async ({ page 
   // Wait for hydration: a click before React attaches handlers is lost.
   await page.goto(`/en/product/${product.urlKey}`, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Add to cart" }).click();
-  await expect(page.getByText("Added to cart.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Cart (1)" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Cart (1)" }).click();
+  // Adding opens the cart drawer with the product in it.
+  const drawer = page.getByRole("dialog", { name: "Cart" });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole("link", { name: product.name })).toBeVisible();
+  await drawer.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("button", { name: "Cart, 1 item" })).toBeVisible();
+
+  // The cart page shows the same lines.
+  await page.goto("/en/cart", { waitUntil: "networkidle" });
   await expect(page.getByRole("link", { name: product.name })).toBeVisible();
   await page.getByRole("link", { name: "Proceed to checkout" }).click();
   await page.waitForLoadState("networkidle");
@@ -60,6 +66,6 @@ test.describe("locale routing", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/ar$/);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await expect(page.getByRole("link", { name: /^السلة/ })).toHaveAttribute("href", "/ar/cart");
+    await expect(page.getByRole("link", { name: "السلة", exact: true })).toHaveAttribute("href", "/ar/cart");
   });
 });

@@ -5,6 +5,18 @@ export const CheckoutCartFieldsFragment = graphql(`
   fragment CheckoutCartFields on Cart {
     email
     total_quantity
+    items {
+      uid
+      quantity
+      product {
+        uid
+        name
+        image { url label }
+      }
+      prices {
+        row_total { value currency }
+      }
+    }
     shipping_addresses {
       firstname
       lastname

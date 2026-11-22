@@ -3,5 +3,15 @@
   "categories": "الأقسام",
   "cart": "السلة ({count})",
   "signIn": "تسجيل الدخول",
-  "account": "أهلًا، {name}"
+  "account": "أهلًا، {name}",
+  "menu": "القائمة",
+  "openMenu": "فتح القائمة",
+  "wishlist": "قائمة الأمنيات",
+  "accountLink": "الحساب",
+  "language": "اللغة",
+  "allIn": "كل {name}",
+  "footerShop": "تسوّق",
+  "footerAccount": "حسابك",
+  "skipToContent": "تخطَّ إلى المحتوى",
+  "cartLink": "السلة"
 }

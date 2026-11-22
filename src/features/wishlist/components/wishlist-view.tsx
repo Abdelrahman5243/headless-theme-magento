@@ -38,7 +38,7 @@ export function WishlistView() {
             <AddToCartButton sku={item.product.sku} />
           )}
           <Button
-            variant="secondary"
+            variant="outline"
             disabled={removing}
             onClick={() => removeItem(wishlist.id!, item.id)}
           >

@@ -19,9 +19,9 @@ export default async function AddressesPage({ params }: Props) {
     getAddressConfig(locale),
   ]);
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16">
-      <h1 className="py-4 text-2xl font-semibold">{t("title")}</h1>
+    <section className="flex flex-col gap-6">
+      <h1 className="text-xl font-semibold">{t("title")}</h1>
       <AddressBookView config={config} />
-    </main>
+    </section>
   );
 }

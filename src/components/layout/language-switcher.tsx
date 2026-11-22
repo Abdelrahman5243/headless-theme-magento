@@ -1,6 +1,8 @@
 "use client";
 
 import type { MouseEvent } from "react";
+import { GlobeIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { getPathname, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/lib/store";
 import { useStore } from "@/lib/store/client";
@@ -8,14 +10,11 @@ import { useStore } from "@/lib/store/client";
 /**
  * Pages declare their equivalent URL per locale as hreflang alternates
  * (metadata). The switcher follows those, because URL keys can differ per
- * Store View. Pages that declare alternates but lack the target locale send
- * the user to that locale's home. `href` (same path, other locale) is the
- * no-JS fallback. Languages and labels come from Magento (StoreProvider).
+ * Store View; without one it goes to the target locale's home. `href` (same
+ * path, other locale) is the no-JS fallback. Labels come from Magento.
  */
 function resolveTarget(target: Locale): string | null {
-  const alternate = document.querySelector<HTMLLinkElement>(
-    `link[rel="alternate"][hreflang="${target}"]`,
-  );
+  const alternate = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${target}"]`);
   if (alternate) {
     const url = new URL(alternate.href);
     return url.pathname + url.search;
@@ -25,6 +24,7 @@ function resolveTarget(target: Locale): string | null {
 }
 
 export function LanguageSwitcher() {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const { store, stores } = useStore();
 
@@ -38,7 +38,7 @@ export function LanguageSwitcher() {
   }
 
   return (
-    <ul>
+    <ul aria-label={t("language")} className="flex items-center">
       {stores
         .filter((s) => s.locale !== store.locale)
         .map((s) => (
@@ -48,7 +48,9 @@ export function LanguageSwitcher() {
               hrefLang={s.locale}
               lang={s.intlLocale}
               onClick={(event) => handleClick(event, s.locale)}
+              className="flex h-10 items-center gap-1.5 rounded-md px-2 text-sm hover:bg-muted"
             >
+              <GlobeIcon aria-hidden className="size-4" />
               {s.label}
             </a>
           </li>

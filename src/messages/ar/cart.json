@@ -14,5 +14,13 @@
     "NOT_SALABLE": "لا يمكن شراء هذا المنتج حاليًا.",
     "INSUFFICIENT_STOCK": "الكمية المطلوبة غير متوفرة.",
     "UNDEFINED": "تعذّر تحديث سلتك. يُرجى المحاولة مرة أخرى."
-  }
+  },
+  "quantity": "الكمية",
+  "continueShopping": "متابعة التسوق",
+  "subtotal": "المجموع الفرعي",
+  "shippingAtCheckout": "تُحسب مصاريف الشحن عند إتمام الطلب.",
+  "viewCart": "عرض السلة",
+  "openCart": "السلة، {count, plural, =0 {فارغة} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
+  "drawerDescription": "راجع المنتجات في سلتك.",
+  "removeItem": "حذف {name}"
 }

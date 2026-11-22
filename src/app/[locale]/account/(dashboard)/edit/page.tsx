@@ -18,9 +18,9 @@ export default async function AccountEditPage({ params }: Props) {
     getPasswordRules(locale),
   ]);
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16">
-      <h1 className="py-4 text-2xl font-semibold">{t("editAccount")}</h1>
+    <section className="flex flex-col gap-6">
+      <h1 className="text-xl font-semibold">{t("editAccount")}</h1>
       <AccountEditView rules={rules} />
-    </main>
+    </section>
   );
 }

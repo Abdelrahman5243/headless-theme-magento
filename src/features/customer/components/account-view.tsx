@@ -42,13 +42,13 @@ export function AccountView() {
       </nav>
 
       <section>
-        <h2 className="mb-2 text-lg font-semibold">{t("orders")}</h2>
         {orders.length === 0 ? (
           <EmptyState message="customer.noOrders" />
         ) : (
-          <table className="w-full text-start text-sm">
-            <thead>
-              <tr>
+          <div className="overflow-x-auto rounded-lg border">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/60 text-muted-foreground">
+              <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:font-medium">
                 <th className="text-start">{t("orderNumber")}</th>
                 <th className="text-start">{t("date")}</th>
                 <th className="text-start">{t("status")}</th>
@@ -58,18 +58,19 @@ export function AccountView() {
             </thead>
             <tbody>
               {orders.map((order) => (
-                <tr key={order.id}>
+                <tr key={order.id} className="border-t [&>td]:px-4 [&>td]:py-3">
                   <td><bdi>{order.number}</bdi></td>
                   <td>{format.dateTime(new Date(order.order_date.replace(" ", "T")), { dateStyle: "medium" })}</td>
                   <td>{order.status}</td>
                   <td><Price money={order.total?.grand_total} intlLocale={intlLocale} /></td>
                   <td>
-                    <Link href={routes.order(order.number)} className="underline">{t("viewOrder")}</Link>
+                    <Link href={routes.order(order.number)} className="font-medium underline underline-offset-4">{t("viewOrder")}</Link>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </section>
     </div>

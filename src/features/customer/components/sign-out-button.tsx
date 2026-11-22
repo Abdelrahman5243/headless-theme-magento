@@ -16,7 +16,7 @@ export function SignOutButton() {
     routes.home(),
   );
   return (
-    <Button variant="secondary" onClick={() => run(undefined)} loading={pending} loadingLabel={t("common.loading")}>
+    <Button variant="outline" onClick={() => run(undefined)} loading={pending} loadingLabel={t("common.loading")}>
       {t("customer.signOut")}
     </Button>
   );

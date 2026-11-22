@@ -1,38 +1,183 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@plugin "@tailwindcss/typography";
 
+/*
+ * Brand-neutral storefront theme (see DESIGN.md).
+ * Light only: shoppers browse on phones, in daylight and indoor light.
+ * Restrained color: neutrals + black actions; color carries meaning only
+ * (sale, in stock, errors). A store's brand is applied by changing --primary.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --primary: #0f766e;
-  --primary-foreground: #ffffff;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --danger: #b91c1c;
-  --danger-surface: #fef2f2;
-  --success: #15803d;
-  --success-surface: #f0fdf4;
+  --radius: 0.5rem;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.2 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0 0);
+
+  --primary: oklch(0.2 0 0);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.965 0 0);
+  --secondary-foreground: oklch(0.2 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.48 0 0);
+  --accent: oklch(0.965 0 0);
+  --accent-foreground: oklch(0.2 0 0);
+
+  --border: oklch(0.91 0 0);
+  --input: oklch(0.87 0 0);
+  --ring: oklch(0.55 0 0);
+
+  /* Meaning colors */
+  --destructive: oklch(0.55 0.2 27);
+  --sale: oklch(0.55 0.2 27);
+  --sale-foreground: oklch(0.99 0 0);
+  --success: oklch(0.52 0.13 150);
+  --success-surface: oklch(0.97 0.03 150);
+  --danger-surface: oklch(0.97 0.02 27);
+
+  /* Product imagery sits on a quiet surface so mixed photos look uniform */
+  --media: oklch(0.975 0 0);
 }
 
 @theme inline {
+  --font-sans: var(--font-latin), var(--font-arabic), system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
-  --color-danger: var(--danger);
-  --color-danger-surface: var(--danger-surface);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-sale: var(--sale);
+  --color-sale-foreground: var(--sale-foreground);
   --color-success: var(--success);
   --color-success-surface: var(--success-surface);
-  --font-sans: var(--font-latin), var(--font-arabic), system-ui, sans-serif;
+  --color-danger-surface: var(--danger-surface);
+  --color-media: var(--media);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
 }
 
+/* Arabic pages lead with the Arabic face; Latin glyphs fall back to Geist. */
 :lang(ar) {
-  --font-sans: var(--font-arabic), system-ui, sans-serif;
+  --font-sans: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+/*
+ * Magento Page Builder compatibility for CMS content (no Magento JS/CSS).
+ * Pairs with normalizePageBuilderHtml() in features/cms/lib/page-builder.ts.
+ */
+@layer components {
+  .cms-content {
+    overflow-x: clip;
+  }
+  .cms-content img {
+    max-width: 100%;
+    height: auto;
+  }
+  /* Banners: background images from data-background-images */
+  .cms-content .pb-bg {
+    background-image: var(--pb-bg);
+    background-size: cover;
+    background-position: center;
+  }
+  @media (max-width: 767px) {
+    .cms-content .pb-bg {
+      background-image: var(--pb-bg-mobile, var(--pb-bg));
+    }
+  }
+  /* Responsive visibility helpers */
+  .cms-content .pagebuilder-mobile-only {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .cms-content .pagebuilder-mobile-only {
+      display: block;
+    }
+    .cms-content .pagebuilder-mobile-hidden {
+      display: none;
+    }
+  }
+  /* Sliders: swipeable scroll-snap carousel instead of Magento's JS slider */
+  .cms-content [data-content-type="slider"] {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: var(--radius-lg);
+  }
+  .cms-content [data-content-type="slider"] > * {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+  .cms-content [data-content-type="slide"] [data-element="wrapper"],
+  .cms-content [data-content-type="slide"] .pagebuilder-slide-wrapper {
+    min-height: inherit;
+  }
+  /*
+   * Custom content types from store-specific Page Builder modules need that
+   * module's own rendering (e.g. product carousels). Hide
+   * them, and rows that only exist to hold them, instead of showing raw config.
+   */
+  .cms-content [data-content-type^="vendor_"],
+  .cms-content [data-content-type="row"]:has([data-content-type^="vendor_"]) {
+    display: none;
+  }
+  /* Columns stack on phones */
+  @media (max-width: 767px) {
+    .cms-content [data-content-type="column-line"],
+    .cms-content [data-content-type="column-group"] {
+      flex-wrap: wrap;
+    }
+    .cms-content [data-content-type="column"] {
+      width: 100% !important;
+      flex-basis: 100% !important;
+    }
+  }
 }

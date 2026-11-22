@@ -16,7 +16,7 @@ export const CartFieldsFragment = graphql(`
         sku
         name
         url_key
-        small_image { url label }
+        image { url label }
       }
       prices {
         price { value currency }

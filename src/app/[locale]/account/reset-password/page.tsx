@@ -5,6 +5,7 @@ import { ResetPasswordForm } from "@/features/customer";
 import { getPasswordRules } from "@/features/customer/services/password-rules";
 import { privatePageMetadata } from "@/i18n/metadata";
 import { enterLocale } from "@/i18n/server";
+import { AuthShell } from "@/features/customer/components/auth-shell";
 
 type Props = PageProps<"/[locale]/account/reset-password">;
 
@@ -21,11 +22,10 @@ export default async function ResetPasswordPage({ params }: Props) {
     getPasswordRules(locale),
   ]);
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16">
-      <h1 className="py-4 text-2xl font-semibold">{t("resetTitle")}</h1>
+    <AuthShell title={t("resetTitle")}>
       <Suspense fallback={<LoadingState />}>
         <ResetPasswordForm rules={rules} />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }

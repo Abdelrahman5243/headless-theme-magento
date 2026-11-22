@@ -89,7 +89,7 @@ function AddressForm({
         <Button type="submit" loading={loading} loadingLabel={tRoot("common.loading")}>
           {t("save")}
         </Button>
-        <Button variant="secondary" onClick={() => onDone(null)}>
+        <Button variant="outline" onClick={() => onDone(null)}>
           {t("cancel")}
         </Button>
       </div>
@@ -144,10 +144,10 @@ export function AddressBookView({ config }: { config: AddressConfig }) {
               {address.default_shipping && <p className="text-sm text-primary">{t("defaultShipping")}</p>}
               {address.default_billing && <p className="text-sm text-primary">{t("defaultBilling")}</p>}
               <div className="flex gap-3">
-                <Button variant="secondary" onClick={() => setEditing(address.id!)}>
+                <Button variant="outline" onClick={() => setEditing(address.id!)}>
                   {t("edit")}
                 </Button>
-                <Button variant="secondary" disabled={deleting} onClick={() => handleDelete(address.id!)}>
+                <Button variant="outline" disabled={deleting} onClick={() => handleDelete(address.id!)}>
                   {t("delete")}
                 </Button>
               </div>
