@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { CheckoutView } from "@/features/checkout";
-import { getCheckoutConfig } from "@/features/checkout/services/get-checkout-config";
+import { getAddressConfig } from "@/features/address/services/get-address-config";
 import { privatePageMetadata } from "@/i18n/metadata";
 import { enterLocale } from "@/i18n/server";
 
@@ -18,7 +18,7 @@ export default async function CheckoutPage({
   const { locale } = await params;
   await enterLocale(locale);
   const [config, t] = await Promise.all([
-    getCheckoutConfig(locale),
+    getAddressConfig(locale),
     getTranslations({ locale, namespace: "checkout" }),
   ]);
 

@@ -1,164 +1,154 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { SelectField } from "@/components/ui/select-field";
+import { RadioOption } from "@/components/ui/radio-option";
 import { TextField } from "@/components/ui/text-field";
+import {
+  AddressFields,
+  AddressSummary,
+  emptyAddress,
+  fromCustomerAddress,
+  toCartAddressInput,
+  validateAddress,
+  type AddressConfig,
+  type AddressErrors,
+  type AddressValues,
+} from "@/features/address";
+import { useCustomerAddresses } from "@/features/customer/hooks/use-customer";
+import type { MessageKey } from "@/i18n/types";
 import { errorMessageKey } from "@/lib/errors/messages";
 import type { CheckoutCartFieldsFragment } from "@/lib/graphql/generated/graphql";
-import { useTranslations } from "next-intl";
-import type { MessageKey } from "@/i18n/types";
-import { useSetShippingDetails } from "../hooks/use-checkout";
-import type { CheckoutConfig } from "../types";
-import { validateAddress, type AddressErrors, type AddressValues } from "../validation";
+import { useSetShippingAddress, useSetShippingDetails } from "../hooks/use-checkout";
+import { validateEmail } from "../validation";
 
-type Props = { config: CheckoutConfig; cart: CheckoutCartFieldsFragment };
+type Props = { config: AddressConfig; cart: CheckoutCartFieldsFragment; signedIn: boolean };
 
-function initialValues(cart: Props["cart"], config: CheckoutConfig): AddressValues {
+/** Prefill from the cart's current shipping address (if any). */
+function fromCart(cart: Props["cart"], config: AddressConfig): AddressValues {
   const address = cart.shipping_addresses[0];
-  const fallbackCountry = config.countries.some((c) => c.code === config.defaultCountry)
-    ? config.defaultCountry!
-    : (config.countries[0]?.code ?? "");
+  if (!address) return emptyAddress(config);
   return {
-    email: cart.email ?? "",
-    firstname: address?.firstname ?? "",
-    lastname: address?.lastname ?? "",
-    telephone: address?.telephone ?? "",
-    street: address?.street?.filter(Boolean).join(", ") ?? "",
-    city: address?.city ?? "",
-    country: address?.country.code ?? fallbackCountry,
-    region: address?.region?.region_id ? String(address.region.region_id) : "",
-    postcode: address?.postcode ?? "",
+    ...emptyAddress(config),
+    firstname: address.firstname ?? "",
+    lastname: address.lastname ?? "",
+    telephone: address.telephone ?? "",
+    street: address.street?.filter(Boolean).join(", ") ?? "",
+    city: address.city ?? "",
+    country: address.country.code,
+    region: address.region?.region_id ? String(address.region.region_id) : "",
+    postcode: address.postcode ?? "",
   };
 }
 
-export function ShippingAddressForm({ config, cart }: Props) {
+const NEW = "new";
+
+export function ShippingAddressForm({ config, cart, signedIn }: Props) {
   const t = useTranslations();
-  const { setShippingDetails, loading } = useSetShippingDetails();
-  const [values, setValues] = useState(() => initialValues(cart, config));
+  const { setShippingDetails, loading: savingGuest } = useSetShippingDetails();
+  const { setShippingAddress, loading: savingCustomer } = useSetShippingAddress();
+  const { addresses, loading: loadingAddresses } = useCustomerAddresses();
+
+  const [email, setEmail] = useState(cart.email ?? "");
+  const [emailError, setEmailError] = useState<MessageKey | null>(null);
+  const [values, setValues] = useState(() => fromCart(cart, config));
   const [errors, setErrors] = useState<AddressErrors>({});
+  const [saveToBook, setSaveToBook] = useState(true);
+  const [choice, setChoice] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<MessageKey | null>(null);
 
-  const regions = config.countries.find((c) => c.code === values.country)?.regions ?? [];
-
-  function update(field: keyof AddressValues, value: string) {
-    setValues((current) => ({
-      ...current,
-      [field]: value,
-      // Regions belong to a country.
-      ...(field === "country" ? { region: "" } : {}),
-    }));
-  }
+  const saved = signedIn ? addresses : [];
+  // Preselect the default shipping address once addresses arrive.
+  const selected =
+    choice ?? String(saved.find((a) => a.default_shipping)?.id ?? saved[0]?.id ?? NEW);
+  const usingNew = saved.length === 0 || selected === NEW;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitError(null);
-    const found = validateAddress(values, config);
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
+
+    const foundEmail = signedIn ? null : validateEmail(email);
+    const foundAddress = usingNew ? validateAddress(values, config) : {};
+    setEmailError(foundEmail);
+    setErrors(foundAddress);
+    if (foundEmail || Object.keys(foundAddress).length > 0) return;
 
     try {
-      await setShippingDetails(values.email.trim(), {
-        firstname: values.firstname.trim(),
-        lastname: values.lastname.trim(),
-        telephone: values.telephone.trim(),
-        street: [values.street.trim()],
-        city: values.city.trim(),
-        country_code: values.country,
-        region_id: values.region ? Number(values.region) : undefined,
-        postcode: values.postcode.trim() || undefined,
-        save_in_address_book: false,
-      });
+      if (!signedIn) {
+        await setShippingDetails(email.trim(), toCartAddressInput(values));
+      } else if (usingNew) {
+        await setShippingAddress({ address: toCartAddressInput(values, saveToBook) });
+      } else {
+        await setShippingAddress({ customer_address_id: Number(selected) });
+      }
     } catch (error) {
       setSubmitError(errorMessageKey(error));
     }
   }
 
-  const field = (name: keyof AddressValues) => ({
-    name,
-    value: values[name],
-    error: errors[name] ? t(errors[name]) : undefined,
-  });
+  if (signedIn && loadingAddresses) return null;
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">{t("checkout.contact")}</h2>
-      <TextField
-        {...field("email")}
-        label={t("checkout.email")}
-        type="email"
-        autoComplete="email"
-        dir="ltr"
-        onChange={(e) => update("email", e.target.value)}
-      />
+      {!signedIn && (
+        <>
+          <h2 className="text-lg font-semibold">{t("checkout.contact")}</h2>
+          <TextField
+            name="email"
+            label={t("checkout.email")}
+            type="email"
+            autoComplete="email"
+            dir="ltr"
+            value={email}
+            error={emailError ? t(emailError) : undefined}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </>
+      )}
 
       <h2 className="text-lg font-semibold">{t("checkout.shippingAddress")}</h2>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField
-          {...field("firstname")}
-          label={t("checkout.firstname")}
-          autoComplete="given-name"
-          onChange={(e) => update("firstname", e.target.value)}
-        />
-        <TextField
-          {...field("lastname")}
-          label={t("checkout.lastname")}
-          autoComplete="family-name"
-          onChange={(e) => update("lastname", e.target.value)}
-        />
-      </div>
-      <TextField
-        {...field("telephone")}
-        label={t("checkout.telephone")}
-        type="tel"
-        autoComplete="tel"
-        dir="ltr"
-        onChange={(e) => update("telephone", e.target.value)}
-      />
-      <TextField
-        {...field("street")}
-        label={t("checkout.street")}
-        autoComplete="street-address"
-        onChange={(e) => update("street", e.target.value)}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          {...field("country")}
-          label={t("checkout.country")}
-          autoComplete="country"
-          options={config.countries.map((c) => ({ value: c.code, label: c.name }))}
-          onChange={(e) => update("country", e.target.value)}
-        />
-        {regions.length > 0 && (
-          <SelectField
-            {...field("region")}
-            label={t("checkout.region")}
-            placeholder={t("checkout.selectOption")}
-            options={regions.map((r) => ({ value: String(r.id), label: r.name }))}
-            onChange={(e) => update("region", e.target.value)}
+
+      {saved.length > 0 && (
+        <div role="radiogroup" aria-label={t("address.book.savedAddresses")} className="flex flex-col gap-2">
+          {saved.map((address) => (
+            <RadioOption
+              key={address.id}
+              name="saved-address"
+              checked={selected === String(address.id)}
+              onChange={() => setChoice(String(address.id))}
+              label={<AddressSummary values={fromCustomerAddress(address)} config={config} />}
+            />
+          ))}
+          <RadioOption
+            name="saved-address"
+            checked={selected === NEW}
+            onChange={() => setChoice(NEW)}
+            label={t("address.book.useNewAddress")}
           />
-        )}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField
-          {...field("city")}
-          label={t("checkout.city")}
-          autoComplete="address-level2"
-          onChange={(e) => update("city", e.target.value)}
-        />
-        <TextField
-          {...field("postcode")}
-          label={t("checkout.postcode")}
-          autoComplete="postal-code"
-          dir="ltr"
-          onChange={(e) => update("postcode", e.target.value)}
-        />
-      </div>
+        </div>
+      )}
+
+      {usingNew && (
+        <>
+          <AddressFields config={config} values={values} errors={errors} onChange={setValues} />
+          {signedIn && (
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={saveToBook} onChange={(e) => setSaveToBook(e.target.checked)} />
+              {t("address.book.saveToBook")}
+            </label>
+          )}
+        </>
+      )}
 
       {submitError && <Alert tone="error">{t(submitError)}</Alert>}
       <div>
-        <Button type="submit" loading={loading} loadingLabel={t("common.loading")}>
+        <Button
+          type="submit"
+          loading={savingGuest || savingCustomer}
+          loadingLabel={t("common.loading")}
+        >
           {t("checkout.saveAddress")}
         </Button>
       </div>

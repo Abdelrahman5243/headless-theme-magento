@@ -7,7 +7,14 @@ import { useRouter } from "@/i18n/navigation";
 import type { MessageKey } from "@/i18n/types";
 import { errorMessageKey } from "@/lib/errors/messages";
 import { routes } from "@/lib/routes";
+import type { CustomerAddressInput } from "@/lib/graphql/generated/graphql";
+import {
+  CreateCustomerAddressMutation,
+  DeleteCustomerAddressMutation,
+  UpdateCustomerAddressMutation,
+} from "../mutations/addresses";
 import { ChangeCustomerPasswordMutation, UpdateCustomerNameMutation } from "../mutations/profile";
+import { CustomerAddressesQuery } from "../queries/addresses";
 import { CustomerAccountQuery, CustomerSummaryQuery } from "../queries/customer";
 import { CustomerOrderQuery } from "../queries/order";
 import type { AuthResult } from "../types";
@@ -101,4 +108,35 @@ export function useChangePassword() {
   const changePassword = (currentPassword: string, newPassword: string) =>
     mutate({ variables: { currentPassword, newPassword } });
   return { changePassword, ...state };
+}
+
+/** Saved addresses; `signedOut` once loaded without a customer. */
+export function useCustomerAddresses() {
+  const { data, loading, error, refetch } = useQuery(CustomerAddressesQuery, { ssr: false });
+  const customer = data?.customer;
+  return {
+    signedOut: !loading && !error && data !== undefined && !customer,
+    addresses: (customer?.addresses ?? []).filter((a) => a !== null),
+    loading,
+    error,
+    refetch,
+  };
+}
+
+/**
+ * Address mutations refetch the list: changing a default flag on one address
+ * changes the others too, which a single returned entity cannot express.
+ */
+export function useAddressMutations() {
+  const refetchQueries = [{ query: CustomerAddressesQuery }];
+  const [create, createState] = useMutation(CreateCustomerAddressMutation, { refetchQueries, awaitRefetchQueries: true });
+  const [update, updateState] = useMutation(UpdateCustomerAddressMutation, { refetchQueries, awaitRefetchQueries: true });
+  const [remove, removeState] = useMutation(DeleteCustomerAddressMutation, { refetchQueries, awaitRefetchQueries: true });
+
+  return {
+    createAddress: (input: CustomerAddressInput) => create({ variables: { input } }),
+    updateAddress: (id: number, input: CustomerAddressInput) => update({ variables: { id, input } }),
+    deleteAddress: (id: number) => remove({ variables: { id } }),
+    loading: createState.loading || updateState.loading || removeState.loading,
+  };
 }

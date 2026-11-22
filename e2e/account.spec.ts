@@ -4,7 +4,12 @@ import { findInStockProduct } from "./magento";
 /** Read-only: no accounts, emails to real people, or orders are created. */
 
 test("private account pages redirect to sign-in when signed out", async ({ page }) => {
-  for (const path of ["/en/account/edit", "/en/account/wishlist", "/en/account/orders/000000001"]) {
+  for (const path of [
+    "/en/account/edit",
+    "/en/account/addresses",
+    "/en/account/wishlist",
+    "/en/account/orders/000000001",
+  ]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/en\/account\/login$/);
   }

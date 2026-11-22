@@ -1,0 +1,37 @@
+{
+  "firstname": "First name",
+  "lastname": "Last name",
+  "telephone": "Phone",
+  "street": "Street address",
+  "city": "City",
+  "country": "Country",
+  "region": "Region",
+  "selectOption": "Select…",
+  "postcode": "Postal code",
+  "building": "Building",
+  "floor": "Floor",
+  "apartment": "Apartment",
+  "landmark": "Landmark",
+  "validation": {
+    "required": "This field is required."
+  },
+  "book": {
+    "title": "Address book",
+    "add": "Add a new address",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save address",
+    "cancel": "Cancel",
+    "defaultShipping": "Default shipping address",
+    "defaultBilling": "Default billing address",
+    "makeDefaultShipping": "Use as my default shipping address",
+    "makeDefaultBilling": "Use as my default billing address",
+    "empty": "You haven't saved any addresses yet.",
+    "saved": "The address was saved.",
+    "deleted": "The address was deleted.",
+    "savedAddresses": "Saved addresses",
+    "useNewAddress": "Use a new address",
+    "saveToBook": "Save this address to my address book",
+    "confirmDelete": "Delete this address?"
+  }
+}

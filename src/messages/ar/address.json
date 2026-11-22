@@ -1,0 +1,37 @@
+{
+  "firstname": "الاسم الأول",
+  "lastname": "اسم العائلة",
+  "telephone": "رقم الهاتف",
+  "street": "العنوان",
+  "city": "المدينة",
+  "country": "الدولة",
+  "region": "المحافظة",
+  "selectOption": "اختر…",
+  "postcode": "الرمز البريدي",
+  "building": "رقم العمارة",
+  "floor": "الدور",
+  "apartment": "رقم الشقة",
+  "landmark": "علامة مميزة",
+  "validation": {
+    "required": "هذا الحقل مطلوب."
+  },
+  "book": {
+    "title": "دفتر العناوين",
+    "add": "إضافة عنوان جديد",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "save": "حفظ العنوان",
+    "cancel": "إلغاء",
+    "defaultShipping": "عنوان الشحن الافتراضي",
+    "defaultBilling": "عنوان الفواتير الافتراضي",
+    "makeDefaultShipping": "استخدمه كعنوان الشحن الافتراضي",
+    "makeDefaultBilling": "استخدمه كعنوان الفواتير الافتراضي",
+    "empty": "لم تقم بحفظ أي عناوين بعد.",
+    "saved": "تم حفظ العنوان.",
+    "deleted": "تم حذف العنوان.",
+    "savedAddresses": "العناوين المحفوظة",
+    "useNewAddress": "استخدام عنوان جديد",
+    "saveToBook": "احفظ هذا العنوان في دفتر العناوين",
+    "confirmDelete": "هل تريد حذف هذا العنوان؟"
+  }
+}

@@ -2,19 +2,19 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { magentoFetch } from "@/lib/graphql/server/magento-fetch";
 import type { Locale } from "@/lib/store";
-import { CheckoutConfigQuery } from "../queries/checkout-config";
-import type { CheckoutConfig } from "../types";
+import { AddressConfigQuery } from "../queries/address-config";
+import type { AddressConfig } from "../types";
 
 const toList = (value: string | null | undefined) =>
   (value ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 
 /** Public config; country names are localized per Store View. */
-export async function getCheckoutConfig(locale: Locale): Promise<CheckoutConfig> {
+export async function getAddressConfig(locale: Locale): Promise<AddressConfig> {
   "use cache";
   cacheLife("hours");
-  cacheTag("checkout-config");
+  cacheTag("address-config");
 
-  const data = await magentoFetch({ query: CheckoutConfigQuery, locale });
+  const data = await magentoFetch({ query: AddressConfigQuery, locale });
   const countries = (data.countries ?? [])
     .filter((country) => country?.id)
     .map((country) => ({

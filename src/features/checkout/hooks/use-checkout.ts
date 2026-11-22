@@ -2,9 +2,10 @@
 
 import { useApolloClient, useMutation, useQuery } from "@apollo/client/react";
 import { CART_SESSION_ID } from "@/features/cart";
-import type { CartAddressInput } from "@/lib/graphql/generated/graphql";
+import type { CartAddressInput, ShippingAddressInput } from "@/lib/graphql/generated/graphql";
 import { PlaceOrderMutation } from "../mutations/place-order";
 import { SetPaymentMethodMutation } from "../mutations/set-payment-method";
+import { SetShippingAddressMutation } from "../mutations/set-shipping-address";
 import { SetShippingDetailsMutation } from "../mutations/set-shipping-details";
 import { SetShippingMethodMutation } from "../mutations/set-shipping-method";
 import { CheckoutCartQuery } from "../queries/checkout-cart";
@@ -23,11 +24,20 @@ export function useCheckoutCart() {
 
 /* Each mutation returns the cart; Apollo merges it into the single Cart entity. */
 
+/** Guests: email + address in one request. */
 export function useSetShippingDetails() {
   const [mutate, state] = useMutation(SetShippingDetailsMutation);
   const setShippingDetails = (email: string, address: CartAddressInput) =>
     mutate({ variables: { ...session, email, address } });
   return { setShippingDetails, ...state };
+}
+
+/** Signed-in customers: saved address id or a new address. */
+export function useSetShippingAddress() {
+  const [mutate, state] = useMutation(SetShippingAddressMutation);
+  const setShippingAddress = (shippingAddress: ShippingAddressInput) =>
+    mutate({ variables: { ...session, shippingAddress } });
+  return { setShippingAddress, ...state };
 }
 
 export function useSetShippingMethod() {

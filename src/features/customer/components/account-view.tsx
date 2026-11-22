@@ -37,6 +37,7 @@ export function AccountView() {
 
       <nav className="flex gap-4">
         <Link href={routes.accountEdit()} className="underline">{t("editAccount")}</Link>
+        <Link href={routes.addresses()} className="underline">{t("addressBook")}</Link>
         <Link href={routes.wishlist()} className="underline">{t("wishlist")}</Link>
       </nav>
 

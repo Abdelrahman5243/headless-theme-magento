@@ -17,6 +17,7 @@ export const routes = {
   accountEdit: () => "/account/edit",
   order: (number: string) => `/account/orders/${encodeURIComponent(number)}`,
   wishlist: () => "/account/wishlist",
+  addresses: () => "/account/addresses",
   search: (query?: string, page = 1) => {
     const params = new URLSearchParams();
     if (query) params.set("q", query);
