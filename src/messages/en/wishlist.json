@@ -1,0 +1,10 @@
+{
+  "title": "My wishlist",
+  "add": "Add to wishlist",
+  "remove": "Remove from wishlist",
+  "saved": "Saved to your wishlist.",
+  "removed": "Removed from your wishlist.",
+  "empty": "Your wishlist is empty.",
+  "signInToSave": "Sign in to save to your wishlist",
+  "error": "We couldn't update your wishlist. Please try again."
+}

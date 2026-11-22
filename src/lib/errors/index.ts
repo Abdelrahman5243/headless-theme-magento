@@ -12,6 +12,8 @@ export type MagentoErrorKind =
 /** Values of `extensions.category` that Magento puts on GraphQL errors. */
 export const MAGENTO_ERROR_CATEGORY = {
   authorization: "graphql-authorization",
+  /** Wrong credentials on sign-in. */
+  authentication: "graphql-authentication",
   input: "graphql-input",
   noSuchEntity: "graphql-no-such-entity",
 } as const;

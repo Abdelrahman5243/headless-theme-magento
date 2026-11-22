@@ -1,0 +1,9 @@
+{
+  "title": "البحث",
+  "label": "ابحث عن المنتجات",
+  "placeholder": "ابحث عن منتج…",
+  "submit": "بحث",
+  "results": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}} عن “{query}”",
+  "noResults": "لا توجد منتجات تطابق “{query}”.",
+  "prompt": "اكتب كلمة للبحث في المنتجات."
+}

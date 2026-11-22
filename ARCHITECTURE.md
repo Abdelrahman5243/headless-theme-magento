@@ -391,24 +391,23 @@ Magento GraphQL requests must use the Store View Code, not the Website Code or S
 
 ### Centralized Configuration
 
-Create one configuration responsible for locale mapping.
+Store Views are **loaded from Magento**, not hardcoded. `src/lib/store/server.ts`
+fetches `availableStores(useCurrentGroup: true)` (cached, tag `stores`) and
+derives each Store View:
 
-```typescript
-export const STORE_CONFIG = {
-  en: {
-    locale: "en",
-    storeCode: "default",
-    direction: "ltr",
-  },
-  ar: {
-    locale: "ar",
-    storeCode: "arabic",
-    direction: "rtl",
-  },
-} as const;
+| Field        | Source                                                    |
+| ------------ | --------------------------------------------------------- |
+| `locale`     | Language of Magento `locale` (`en_US` → `en`); URL prefix |
+| `storeCode`  | `store_code`, sent as the `Store` header                  |
+| `label`      | `store_name` (language switcher)                          |
+| `intlLocale` | Magento `locale` as BCP 47 (`ar_SA` → `ar-SA`)            |
+| `direction`  | Derived from the language via `Intl.Locale` (not in Magento) |
+| `isDefault`  | `is_default_store` (target of `/`)                        |
 
-export type Locale = keyof typeof STORE_CONFIG;
-```
+Page titles use the Store View's `title_prefix`, `default_title` and `title_suffix`.
+UI strings (buttons, messages) are not stored in Magento; they live in
+`src/messages/<locale>/<domain>.json` (next-intl), one file per domain.
+A locale is routable only if it has message files **and** a Magento Store View.
 
 ### Configuration Rules
 
@@ -497,13 +496,12 @@ Rules:
 
 ### Scope Restrictions
 
-- Only `en` and `ar` are currently supported.
-- Both locales belong to the same Magento Website.
-- Both locales belong to the same Magento Store.
+- Supported locales are the Store Views of the current Magento store group.
+- All locales belong to the same Magento Website and Store.
 - Each locale maps to one Magento Store View.
 - No Multi-tenant architecture.
-- No dynamic Store Resolution.
-- Adding a new locale requires an explicit configuration mapping.
+- No per-request store resolution (by domain, cookie or header).
+- Adding a Store View in Magento adds the locale; add a UI dictionary for its language.
 
 ---
 
@@ -640,6 +638,20 @@ The implementation must define:
 - Apollo cache lifecycle during authentication changes.
 
 Never assume that browser local storage is an appropriate solution for sensitive authentication tokens.
+
+### Implemented Strategy
+
+| Concern                | Implementation |
+| ---------------------- | -------------- |
+| Token acquisition      | `signIn` / `register` Server Actions (`features/customer/actions.ts`) call `generateCustomerToken` server-side |
+| Token storage          | httpOnly, `SameSite=Lax`, `Secure` (production) cookie `customer_token`; never exposed to JavaScript |
+| Expiration             | Cookie lifetime = Magento's default token lifetime (1 hour). No refresh: Magento has no refresh tokens; an authorization error in the proxy clears the session |
+| Logout                 | `signOut` revokes the token in Magento (`revokeCustomerToken`) and deletes the token and cart cookies |
+| Server-side auth       | `/api/graphql` adds `Authorization: Bearer` from the cookie; customer-only queries (`customer`, `customerCart`, …) return `null` when signed out without calling Magento |
+| Cart on sign-in        | Guest cart merged into the customer cart (`mergeCarts`); the cart cookie then holds the customer cart ID |
+| Session isolation      | Customer data is never cached server-side (`use cache` only for public data) |
+| Apollo cache lifecycle | `client.resetStore()` after every sign-in / sign-out |
+| CSRF                   | Server Actions (Next.js same-origin check); proxy requires `Content-Type: application/json` + `SameSite=Lax` cookies |
 
 ---
 
@@ -840,13 +852,11 @@ Do not introduce complexity for hypothetical future requirements.
 | Architecture             | Feature-based                |
 | Rendering                | Server Components by default |
 | Routing                  | Locale-prefixed URLs         |
-| Supported Locales        | English and Arabic           |
-| English Store View       | `default`                    |
-| Arabic Store View        | `arabic`                     |
-| Store Context            | Centralized locale mapping   |
+| Supported Locales        | Store Views of the current Magento store group (currently English, Arabic) |
+| Store Context            | Loaded from Magento `availableStores` (cached); never hardcoded |
 | Apollo Cache             | Isolated per Store View      |
 | Multi-tenancy            | Not supported                |
-| Dynamic Store Resolution | Not supported                |
+| Per-request Store Resolution | Not supported (no domain/cookie-based switching) |
 | Root Layout              | `app/[locale]/layout.tsx` (sets `lang`/`dir`); no `app/layout.tsx` |
 | GraphQL Types            | Codegen client preset from local `schema.graphql` snapshot (`npm run schema:fetch`, `npm run codegen`) |
 | Browser → Magento        | Apollo → `/api/graphql` proxy (Store header from `X-Locale`, session IDs injected server-side) |
@@ -854,6 +864,18 @@ Do not introduce complexity for hypothetical future requirements.
 | Partial Prefetching      | Disabled, so unknown products return a real 404 |
 | Category Pagination      | `?page=N`; unknown category / page is a soft 404 (200 + `noindex`) |
 | Locale Switching         | Pages declare hreflang alternates resolved by sku/uid; switcher follows them |
+| UI Translations          | next-intl; messages split by domain in `src/messages/<locale>/<domain>.json` (one namespace per file); keys type-checked, `ar` must match `en` |
+| Locale Routing           | next-intl proxy: `localePrefix: "always"`; `/` and unprefixed paths redirect by `NEXT_LOCALE` cookie, then `Accept-Language`; URL locales = languages with message files that also exist as Magento Store Views |
+| Navigation               | `Link`/`useRouter`/`getPathname` from `src/i18n/navigation`; `lib/routes` builds locale-less paths |
+| Loading / Error / Empty  | One component each in `components/shared`, built from `components/ui` atoms |
+| User-facing Errors       | Error kind → translation key (`lib/errors/messages.ts`); raw backend messages never shown |
+| Checkout                 | One-page guest checkout (Apollo via proxy); countries/rules server-rendered from Magento; proxy clears the cart cookie after `placeOrder` |
+| CMS Pages                | Home = Magento `cms_home_page`; any CMS page at `/<locale>/<identifier>` (catch-all, real 404); Page Builder HTML rendered as trusted admin content |
+| Search                   | `/<locale>/search?q=` (GET form, works without JS); results `noindex`; out-of-range page = soft 404 |
+| Customer Accounts        | Sign-in, register, forgot/reset password, account (orders, order details, name, password) — see §10 Implemented Strategy. Private pages: static shell + browser data + one `useSignInRedirect` guard |
+| Wishlist                 | Shown only if enabled in Magento (`magento_wishlist_general_is_enabled`); default wishlist via `customer.wishlists` |
+| Password Reset Link      | Magento's reset email must link to `/<locale>/account/reset-password?token=…` (email template / base URL in Magento admin) |
+| E2E Tests                | Playwright (`npm run build && npm run test:e2e`) against real Magento; test data picked from Magento, never places orders |
 
 ---
 

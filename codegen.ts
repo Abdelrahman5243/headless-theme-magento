@@ -6,7 +6,11 @@ import type { CodegenConfig } from "@graphql-codegen/cli";
  */
 const config: CodegenConfig = {
   schema: "src/lib/graphql/schema.graphql",
-  documents: ["src/features/**/*.ts", "src/features/**/*.tsx"],
+  documents: [
+    "src/features/**/*.ts",
+    "src/features/**/*.tsx",
+    "src/lib/store/queries.ts",
+  ],
   ignoreNoDocuments: true,
   generates: {
     "src/lib/graphql/generated/": {

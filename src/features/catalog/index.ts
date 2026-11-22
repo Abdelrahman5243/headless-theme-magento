@@ -10,6 +10,7 @@ export {
   getProductAlternates,
 } from "./services/get-alternates";
 export { CategoryNav } from "./components/category-nav";
+export { ProductList } from "./components/product-list";
 export type {
   Category,
   CategoryPage,

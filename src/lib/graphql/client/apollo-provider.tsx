@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ApolloProvider } from "@apollo/client/react";
-import type { Locale } from "@/lib/config/store";
+import type { Locale } from "@/lib/store";
 import { makeApolloClient } from "./apollo-client";
 
 /**

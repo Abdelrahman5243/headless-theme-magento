@@ -1,0 +1,65 @@
+"use client";
+
+import { useApolloClient, useMutation, useQuery } from "@apollo/client/react";
+import { CART_SESSION_ID } from "@/features/cart";
+import type { CartAddressInput } from "@/lib/graphql/generated/graphql";
+import { PlaceOrderMutation } from "../mutations/place-order";
+import { SetPaymentMethodMutation } from "../mutations/set-payment-method";
+import { SetShippingDetailsMutation } from "../mutations/set-shipping-details";
+import { SetShippingMethodMutation } from "../mutations/set-shipping-method";
+import { CheckoutCartQuery } from "../queries/checkout-cart";
+
+const session = { cartId: CART_SESSION_ID };
+
+/** Checkout state; always fresh from Magento (prices, methods may change). */
+export function useCheckoutCart() {
+  const { data, loading, error, refetch } = useQuery(CheckoutCartQuery, {
+    variables: session,
+    ssr: false,
+    fetchPolicy: "network-only",
+  });
+  return { cart: data?.cart ?? null, loading, error, refetch };
+}
+
+/* Each mutation returns the cart; Apollo merges it into the single Cart entity. */
+
+export function useSetShippingDetails() {
+  const [mutate, state] = useMutation(SetShippingDetailsMutation);
+  const setShippingDetails = (email: string, address: CartAddressInput) =>
+    mutate({ variables: { ...session, email, address } });
+  return { setShippingDetails, ...state };
+}
+
+export function useSetShippingMethod() {
+  const [mutate, state] = useMutation(SetShippingMethodMutation);
+  const setShippingMethod = (carrierCode: string, methodCode: string) =>
+    mutate({ variables: { ...session, carrierCode, methodCode } });
+  return { setShippingMethod, ...state };
+}
+
+export function useSetPaymentMethod() {
+  const [mutate, state] = useMutation(SetPaymentMethodMutation);
+  const setPaymentMethod = (code: string) =>
+    mutate({ variables: { ...session, code } });
+  return { setPaymentMethod, ...state };
+}
+
+type PlaceOrderResult = { orderNumber: string } | { errorCode: string };
+
+export function usePlaceOrder() {
+  const client = useApolloClient();
+  const [mutate, state] = useMutation(PlaceOrderMutation);
+
+  async function placeOrder(): Promise<PlaceOrderResult> {
+    const { data } = await mutate({ variables: session });
+    const number = data?.placeOrder?.orderV2?.number;
+    if (number) {
+      // The cart is gone server-side; drop it so the header count resets.
+      client.cache.evict({ id: "Cart:{}" });
+      client.cache.gc();
+      return { orderNumber: number };
+    }
+    return { errorCode: data?.placeOrder?.errors?.[0]?.code ?? "UNDEFINED" };
+  }
+  return { placeOrder, ...state };
+}

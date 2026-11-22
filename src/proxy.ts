@@ -1,19 +1,13 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE, LOCALES } from "@/lib/config/store";
+import createMiddleware from "next-intl/middleware";
+import { routing } from "@/i18n/routing";
 
-/** Ensures every storefront URL is locale-prefixed. */
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const hasLocale = LOCALES.some(
-    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
-  );
-  if (hasLocale) return;
-
-  const url = request.nextUrl.clone();
-  url.pathname = `/${DEFAULT_LOCALE}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.redirect(url);
-}
+/**
+ * Locale routing: redirects "/" and unprefixed paths to the visitor's
+ * language (cookie, then Accept-Language) and remembers it in NEXT_LOCALE.
+ */
+export default createMiddleware(routing);
 
 export const config = {
-  matcher: ["/((?!api|_next|.*\\..*).*)"],
+  // Skip API routes, Next internals and files with an extension.
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
 };

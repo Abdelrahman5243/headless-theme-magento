@@ -2,7 +2,8 @@ import "server-only";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 import { print } from "graphql";
 import { getServerEnv } from "@/lib/config/env";
-import { getStoreConfig, type Locale } from "@/lib/config/store";
+import type { Locale } from "@/lib/store";
+import { getStore } from "@/lib/store/server";
 import {
   classifyGraphQLErrors,
   MagentoError,
@@ -18,25 +19,24 @@ type ExecuteOptions = {
   query: string;
   variables?: Record<string, unknown>;
   operationName?: string | null;
-  locale: Locale;
+  /** Magento Store View code. Omitted only for store-agnostic queries. */
+  storeCode?: string;
   /** Customer token. Authenticated requests must never be cached publicly. */
   token?: string;
 };
 
 /**
- * Low-level transport: sends a request with the Store header resolved from
- * the locale. Throws only network/HTTP errors; GraphQL errors are returned
- * as-is (the /api/graphql proxy forwards them to Apollo unchanged).
+ * Low-level transport. Throws only network/HTTP errors; GraphQL errors are
+ * returned as-is (the /api/graphql proxy forwards them to Apollo unchanged).
  */
 export async function executeMagento({
   query,
   variables,
   operationName,
-  locale,
+  storeCode,
   token,
 }: ExecuteOptions): Promise<GraphQLResponse> {
   const { MAGENTO_GRAPHQL_URL } = getServerEnv();
-  const { storeCode } = getStoreConfig(locale);
 
   let response: Response;
   try {
@@ -44,7 +44,7 @@ export async function executeMagento({
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Store: storeCode,
+        ...(storeCode ? { Store: storeCode } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({ query, variables, operationName }),
@@ -72,8 +72,9 @@ type MagentoFetchOptions<TData, TVariables> = {
   : { variables: TVariables });
 
 /**
- * Typed entry point for server code. Throws a classified MagentoError on any
- * failure. Caching is applied by callers via `use cache`.
+ * Typed entry point for server code. Resolves the Store header from the
+ * locale (via Magento's Store View list) and throws a classified MagentoError
+ * on any failure. Caching is applied by callers via `use cache`.
  */
 export async function magentoFetch<TData, TVariables>({
   query,
@@ -81,10 +82,13 @@ export async function magentoFetch<TData, TVariables>({
   locale,
   token,
 }: MagentoFetchOptions<TData, TVariables>): Promise<TData> {
+  const store = await getStore(locale);
+  if (!store) throw new Error(`Unknown Store View locale: ${locale}`);
+
   const body = await executeMagento({
     query: print(query),
     variables: variables as Record<string, unknown> | undefined,
-    locale,
+    storeCode: store.storeCode,
     token,
   });
 

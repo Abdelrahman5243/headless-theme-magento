@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getStoreInfo } from "@/features/store";
-import { isLocale, LOCALES } from "@/lib/config/store";
+import { CmsContent } from "@/features/cms";
+import { getHomePage } from "@/features/cms/services/get-cms-page";
+import { getPathname } from "@/i18n/navigation";
+import { enterLocale, findLocaleStore, getRoutedStores } from "@/i18n/server";
 import { routes, toLanguageAlternates } from "@/lib/routes";
+import { getStoreBranding } from "@/lib/store/server";
 
+/** Home content is the CMS page Magento configures as home (per Store View). */
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
-  if (!isLocale(locale)) return {};
+  if (!(await findLocaleStore(locale))) return {};
+  const [stores, page] = await Promise.all([getRoutedStores(), getHomePage(locale)]);
+  const path = (l: string) => getPathname({ locale: l, href: routes.home() });
   return {
+    ...(page?.meta_title ? { title: page.meta_title } : {}),
+    ...(page?.meta_description ? { description: page.meta_description } : {}),
     alternates: {
-      canonical: routes.home(locale),
+      canonical: path(locale),
       languages: toLanguageAlternates(
-        Object.fromEntries(LOCALES.map((l) => [l, routes.home(l)])),
+        Object.fromEntries(stores.map((s) => [s.locale, path(s.locale)])),
       ),
     },
   };
@@ -21,18 +28,13 @@ export async function generateMetadata({
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
-  if (!isLocale(locale)) notFound();
-
-  const store = await getStoreInfo(locale);
+  await enterLocale(locale);
+  const [page, branding] = await Promise.all([getHomePage(locale), getStoreBranding(locale)]);
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-16">
-      <h1 className="text-3xl font-semibold">
-        {store?.store_name ?? "Storefront"}
-      </h1>
-      <p className="mt-2 text-sm opacity-70">
-        Locale: {locale} · Store View: {store?.store_code}
-      </p>
+    <main className="mx-auto w-full max-w-5xl px-4 py-8">
+      <h1 className="sr-only">{page?.title || branding.defaultTitle}</h1>
+      <CmsContent html={page?.content} />
     </main>
   );
 }

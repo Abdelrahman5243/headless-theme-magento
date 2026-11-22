@@ -1,0 +1,18 @@
+{
+  "title": "Cart",
+  "empty": "Your cart is empty.",
+  "total": "Total",
+  "addToCart": "Add to cart",
+  "added": "Added to cart.",
+  "remove": "Remove",
+  "increase": "Increase quantity",
+  "decrease": "Decrease quantity",
+  "loadError": "We couldn't load your cart.",
+  "checkout": "Proceed to checkout",
+  "errors": {
+    "PRODUCT_NOT_FOUND": "This product is no longer available.",
+    "NOT_SALABLE": "This product can't be purchased right now.",
+    "INSUFFICIENT_STOCK": "The requested quantity isn't available.",
+    "UNDEFINED": "We couldn't update your cart. Please try again."
+  }
+}

@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import type { Locale } from "@/lib/config/store";
+import type { Locale } from "@/lib/store";
 import { magentoFetch } from "@/lib/graphql/server/magento-fetch";
 import { ProductUrlKeysQuery } from "../queries/product-url-keys";
 

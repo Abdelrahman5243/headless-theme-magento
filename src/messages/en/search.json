@@ -1,0 +1,9 @@
+{
+  "title": "Search",
+  "label": "Search products",
+  "placeholder": "Search for products…",
+  "submit": "Search",
+  "results": "{count, plural, one {# result} other {# results}} for “{query}”",
+  "noResults": "No products match “{query}”.",
+  "prompt": "Type something to search the catalog."
+}

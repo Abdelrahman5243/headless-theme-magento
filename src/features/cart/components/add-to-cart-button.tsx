@@ -1,33 +1,41 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { errorMessageKey } from "@/lib/errors/messages";
+import type { MessageKey } from "@/i18n/types";
+import { cartErrorKey } from "../errors";
 import { useAddToCart } from "../hooks/use-cart";
 
-/** Unstyled. Shows Magento's business errors (e.g. out of stock) as returned. */
+type Feedback = { tone: "error" | "success"; message: MessageKey } | null;
+
 export function AddToCartButton({ sku }: { sku: string }) {
+  const t = useTranslations();
   const { addToCart, loading } = useAddToCart();
-  const [messages, setMessages] = useState<string[]>([]);
+  const [feedback, setFeedback] = useState<Feedback>(null);
 
   async function handleClick() {
-    setMessages([]);
+    setFeedback(null);
     try {
-      const errors = await addToCart(sku);
-      setMessages(errors.map((e) => e.message));
-    } catch {
-      setMessages(["Could not add the product. Please try again."]);
+      const [userError] = await addToCart(sku);
+      setFeedback(
+        userError
+          ? { tone: "error", message: cartErrorKey(userError.code, t.has) }
+          : { tone: "success", message: "cart.added" },
+      );
+    } catch (error) {
+      setFeedback({ tone: "error", message: errorMessageKey(error) });
     }
   }
 
   return (
-    <div>
-      <button type="button" onClick={handleClick} disabled={loading}>
-        {loading ? "Adding…" : "Add to cart"}
-      </button>
-      {messages.map((message) => (
-        <p key={message} role="alert">
-          {message}
-        </p>
-      ))}
+    <div className="flex flex-col items-start gap-2">
+      <Button onClick={handleClick} loading={loading} loadingLabel={t("common.loading")}>
+        {t("cart.addToCart")}
+      </Button>
+      {feedback && <Alert tone={feedback.tone}>{t(feedback.message)}</Alert>}
     </div>
   );
 }

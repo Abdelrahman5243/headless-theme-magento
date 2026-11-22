@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCategoryAlternates, getCategoryPage } from "@/features/catalog";
-import { isLocale } from "@/lib/config/store";
-import { toLanguageAlternates } from "@/lib/routes";
-import { parsePageParam } from "@/lib/utils/pagination";
+import { Pagination } from "@/components/shared/pagination";
+import {
+  getCategoryAlternates,
+  getCategoryPage,
+  ProductList,
+} from "@/features/catalog";
+import { enterLocale } from "@/i18n/server";
+import { routes, toLanguageAlternates } from "@/lib/routes";
+import { pageHrefs, parsePageParam } from "@/lib/utils/pagination";
 
 /**
  * Reads `?page=`, so the route renders per request. `instant = false` lets it
@@ -20,12 +25,13 @@ async function resolveRequest({ params, searchParams }: Props) {
     params,
     searchParams,
   ]);
+  const store = await enterLocale(locale);
   const page = parsePageParam(pageParam);
-  if (!isLocale(locale) || page === null) notFound();
+  if (page === null) notFound();
 
   const data = await getCategoryPage(locale, slug.join("/"), page);
   if (!data) notFound();
-  return { locale, page, data };
+  return { locale, store, page, data };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -42,14 +48,25 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 
-/** Temporary: renders raw data until the category UI is built. */
 export default async function CategoryPage(props: Props) {
-  const { data } = await resolveRequest(props);
+  const { store, data } = await resolveRequest(props);
+  const urlPath = data.category.url_path ?? "";
 
   return (
-    <main>
-      <h1>{data.category.name}</h1>
-      <pre>{JSON.stringify(data, null, 2)}</pre>
+    <main className="mx-auto w-full max-w-5xl px-4 py-8">
+      <h1 className="text-2xl font-semibold">{data.category.name}</h1>
+      <ProductList
+        products={data.products}
+        intlLocale={store.intlLocale}
+        emptyMessage="catalog.empty"
+      />
+      <Pagination
+        currentPage={data.currentPage}
+        totalPages={data.totalPages}
+        hrefs={pageHrefs(data.currentPage, data.totalPages, (page) =>
+          routes.category(urlPath, page),
+        )}
+      />
     </main>
   );
 }

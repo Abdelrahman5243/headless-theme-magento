@@ -1,0 +1,7 @@
+{
+  "home": "Home",
+  "categories": "Categories",
+  "cart": "Cart ({count})",
+  "signIn": "Sign in",
+  "account": "Hi, {name}"
+}

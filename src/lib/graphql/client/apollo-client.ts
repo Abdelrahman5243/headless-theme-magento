@@ -7,7 +7,7 @@ import {
   defaultDataIdFromObject,
 } from "@apollo/client";
 import { ErrorLink } from "@apollo/client/link/error";
-import type { Locale } from "@/lib/config/store";
+import type { Locale } from "@/lib/store";
 import { classifyGraphQLErrors } from "@/lib/errors";
 import possibleTypes from "@/lib/graphql/generated/possible-types";
 

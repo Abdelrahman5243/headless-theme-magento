@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import type { Locale } from "@/lib/config/store";
+import type { Locale } from "@/lib/store";
 import { isMagentoError, MAGENTO_ERROR_CATEGORY } from "@/lib/errors";
 import { magentoFetch } from "@/lib/graphql/server/magento-fetch";
 import { CategoryPageQuery } from "../queries/category-page";

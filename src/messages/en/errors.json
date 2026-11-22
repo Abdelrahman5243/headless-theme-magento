@@ -1,0 +1,8 @@
+{
+  "title": "Something went wrong",
+  "generic": "Something went wrong. Please try again.",
+  "network": "We couldn't reach the store. Check your connection and try again.",
+  "authentication": "Your session has expired. Please sign in again.",
+  "notFoundTitle": "Page not found",
+  "notFoundBody": "The page you're looking for doesn't exist or has moved."
+}
