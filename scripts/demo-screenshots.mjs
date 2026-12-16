@@ -1,0 +1,17 @@
+import { chromium } from "@playwright/test";
+const out = process.argv[2], B = "http://localhost:3100";
+const b = await chromium.launch({ channel: "chrome" });
+const c = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.25, locale: "en-US" });
+const p = await c.newPage(); const errs = [];
+p.on("console", m => m.type() === "error" && errs.push(p.url() + " " + m.text().slice(0, 160)));
+p.on("response", r => r.status() >= 400 && errs.push(r.status() + " " + r.url().slice(0, 140)));
+const go = async (u, n) => { await p.goto(B + u, { waitUntil: "networkidle" }); await p.waitForTimeout(800); if (n) await p.screenshot({ path: `${out}/${n}.png` }); };
+await go("/en", "01-home");
+await go("/en/category/living", "02-category");
+await go("/en/product/oak-frame-three-seat-sofa", "03-product");
+await p.locator("main button").filter({ hasText: /add to cart/i }).first().click();
+await p.waitForTimeout(3500); await p.screenshot({ path: `${out}/04-cart.png` });
+await go("/en/checkout", "05-checkout");
+await go("/ar", "06-home-ar");
+await go("/ar/product/oak-frame-three-seat-sofa", "07-product-ar");
+console.log([...new Set(errs)].join("\n") || "no errors"); await b.close();
