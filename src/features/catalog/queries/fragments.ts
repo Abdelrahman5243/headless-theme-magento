@@ -39,7 +39,7 @@ export const ProductCardFragment = graphql(`
     name
     url_key
     stock_status
-    # small_image returns a broken relative path on this instance; image is
+    # small_image can return a broken relative path on some stores; image is
     # absolute and already resized by Magento.
     image { url label }
     ...ProductPrice

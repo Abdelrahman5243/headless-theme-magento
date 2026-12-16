@@ -162,11 +162,11 @@
   }
   /*
    * Custom content types from store-specific Page Builder modules need that
-   * module's own rendering (e.g. product carousels). Hide
-   * them, and rows that only exist to hold them, instead of showing raw config.
+   * module's own rendering (e.g. product carousels). Hide every type that is
+   * not a standard Page Builder one, and rows that only exist to hold them, instead of showing raw config.
    */
-  .cms-content [data-content-type^="vendor_"],
-  .cms-content [data-content-type="row"]:has([data-content-type^="vendor_"]) {
+  .cms-content [data-content-type]:not([data-content-type="row"], [data-content-type="column-group"], [data-content-type="column-line"], [data-content-type="column"], [data-content-type="tabs"], [data-content-type="tab-item"], [data-content-type="text"], [data-content-type="heading"], [data-content-type="buttons"], [data-content-type="button-item"], [data-content-type="divider"], [data-content-type="html"], [data-content-type="image"], [data-content-type="video"], [data-content-type="banner"], [data-content-type="slider"], [data-content-type="slide"], [data-content-type="map"], [data-content-type="block"], [data-content-type="dynamic_block"], [data-content-type="products"]),
+  .cms-content [data-content-type="row"]:has([data-content-type]:not([data-content-type="row"], [data-content-type="column-group"], [data-content-type="column-line"], [data-content-type="column"], [data-content-type="tabs"], [data-content-type="tab-item"], [data-content-type="text"], [data-content-type="heading"], [data-content-type="buttons"], [data-content-type="button-item"], [data-content-type="divider"], [data-content-type="html"], [data-content-type="image"], [data-content-type="video"], [data-content-type="banner"], [data-content-type="slider"], [data-content-type="slide"], [data-content-type="map"], [data-content-type="block"], [data-content-type="dynamic_block"], [data-content-type="products"])) {
     display: none;
   }
   /* Columns stack on phones */

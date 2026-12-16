@@ -35,7 +35,7 @@ cached pages), proper RTL/LTR support and a single coherent UI system.
 
 - Magento 2.4.7+ GraphQL backend; one website, one store, several store views
   (currently English `default` and Arabic `arabic`, Arabic is the default).
-- Catalog of 10,000+ simple products, many out of stock; categories include
+- Large catalogs of simple products, some out of stock; categories include
   seasonal offer categories.
 - Guest checkout and customer accounts; cash on delivery is the only payment
   method today; table-rate shipping by region.

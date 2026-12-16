@@ -78,3 +78,7 @@ The end-to-end tests add products to a cart on the configured store. Use a test 
 - Filters on category pages
 - Online card payments: the checkout shows Magento's payment methods, but only offline ones such as cash on delivery are tested
 - Configurable products with options such as size or color
+
+## License
+
+[MIT](LICENSE)
