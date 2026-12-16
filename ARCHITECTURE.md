@@ -870,7 +870,7 @@ Do not introduce complexity for hypothetical future requirements.
 | Loading / Error / Empty  | One component each in `components/shared`, built from `components/ui` atoms |
 | User-facing Errors       | Error kind → translation key (`lib/errors/messages.ts`); raw backend messages never shown |
 | Checkout                 | One-page checkout (Apollo via proxy). Guests: email + address. Customers: saved address (`customer_address_id`) or new one (optional save to address book), never `setGuestEmailOnCart`. Proxy clears the cart cookie after `placeOrder` |
-| Addresses                | `features/address` owns the address domain: config from Magento, one `AddressFields` form, validation and mappers, shared by checkout and the address book (`/account/addresses`). Includes this instance's custom fields (building, floor, apartment, landmark) |
+| Addresses                | `features/address` owns the address domain: config from Magento, one `AddressFields` form, validation and mappers, shared by checkout and the address book (`/account/addresses`). Apartment, building, floor and landmark go in the standard second street line |
 | CMS Pages                | Home = Magento `cms_home_page`; any CMS page at `/<locale>/<identifier>` (catch-all, real 404); Page Builder HTML rendered as trusted admin content |
 | Search                   | `/<locale>/search?q=` (GET form, works without JS); results `noindex`; out-of-range page = soft 404 |
 | Customer Accounts        | Sign-in, register, forgot/reset password, account (orders, order details, name, password) — see §10 Implemented Strategy. Private pages: static shell + browser data + one `useSignInRedirect` guard |

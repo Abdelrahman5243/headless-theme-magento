@@ -8,10 +8,7 @@
   "region": "المحافظة",
   "selectOption": "اختر…",
   "postcode": "الرمز البريدي",
-  "building": "رقم العمارة",
-  "floor": "الدور",
-  "apartment": "رقم الشقة",
-  "landmark": "علامة مميزة",
+  "streetDetails": "الشقة أو العمارة أو الدور أو علامة مميزة (اختياري)",
   "validation": {
     "required": "هذا الحقل مطلوب."
   },

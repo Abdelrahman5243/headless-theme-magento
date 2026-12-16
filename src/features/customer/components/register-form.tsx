@@ -13,7 +13,7 @@ import type { PasswordRules } from "../types";
 import { validateRegister, type FieldErrors, type RegisterValues } from "../validation";
 
 /** `rules` come from Magento's password policy (rendered on the server). */
-export function RegisterForm({ rules }: { rules: PasswordRules }) {
+export function RegisterForm({ rules, withMobile }: { rules: PasswordRules; withMobile: boolean }) {
   const t = useTranslations();
   const { run, pending, result } = useAuthAction(register, routes.account());
   const [values, setValues] = useState<RegisterValues>({
@@ -27,7 +27,7 @@ export function RegisterForm({ rules }: { rules: PasswordRules }) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const found = validateRegister(values, rules);
+    const found = validateRegister(values, rules, withMobile);
     setErrors(found);
     if (Object.keys(found).length === 0) await run(values);
   }
@@ -51,7 +51,9 @@ export function RegisterForm({ rules }: { rules: PasswordRules }) {
         <TextField {...field("firstname")} label={t("customer.firstname")} autoComplete="given-name" />
         <TextField {...field("lastname")} label={t("customer.lastname")} autoComplete="family-name" />
       </div>
-      <TextField {...field("mobile")} label={t("customer.mobile")} type="tel" autoComplete="tel" dir="ltr" />
+      {withMobile && (
+        <TextField {...field("mobile")} label={t("customer.mobile")} type="tel" autoComplete="tel" dir="ltr" />
+      )}
       <TextField {...field("email")} label={t("customer.email")} type="email" autoComplete="email" dir="ltr" />
       <TextField
         {...field("password")}

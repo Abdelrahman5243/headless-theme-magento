@@ -33,18 +33,18 @@ export function validateSignIn(values: SignInValues) {
 export type RegisterValues = SignInValues & {
   firstname: string;
   lastname: string;
-  /** Required by this Magento instance (custom customer attribute). */
+  /** Only for stores with `MAGENTO_CUSTOMER_MOBILE`; not a standard Magento field. */
   mobile: string;
 };
 
 /** Shared by the form (instant feedback) and the Server Action (authoritative). */
-export function validateRegister(values: RegisterValues, rules: PasswordRules) {
+export function validateRegister(values: RegisterValues, rules: PasswordRules, withMobile: boolean) {
   return collect<keyof RegisterValues>(
     z
       .object({
         firstname: required,
         lastname: required,
-        mobile: required,
+        mobile: withMobile ? required : z.string(),
         email,
         password: passwordSchema(rules),
       })

@@ -3,6 +3,7 @@ import { RegisterForm } from "@/features/customer";
 import { getPasswordRules } from "@/features/customer/services/password-rules";
 import { privatePageMetadata } from "@/i18n/metadata";
 import { enterLocale } from "@/i18n/server";
+import { getServerEnv } from "@/lib/config/env";
 import { AuthShell } from "@/features/customer/components/auth-shell";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/account/register">) {
@@ -19,7 +20,7 @@ export default async function RegisterPage({ params }: PageProps<"/[locale]/acco
   ]);
   return (
     <AuthShell title={t("register")}>
-      <RegisterForm rules={rules} />
+      <RegisterForm rules={rules} withMobile={getServerEnv().MAGENTO_CUSTOMER_MOBILE} />
     </AuthShell>
   );
 }

@@ -15,19 +15,16 @@ export type AddressConfig = {
 };
 
 /**
- * One address shape for every form (checkout, address book). The optional
- * building/floor/apartment/landmark fields are custom attributes of this
- * Magento instance (useful for delivery in Egypt).
+ * One address shape for every form (checkout, address book). `street` and the
+ * optional `streetDetails` (apartment, building, floor, landmark) are Magento's
+ * two standard street lines, so addresses work on any store.
  */
 export type AddressValues = {
   firstname: string;
   lastname: string;
   telephone: string;
   street: string;
-  building: string;
-  floor: string;
-  apartment: string;
-  landmark: string;
+  streetDetails: string;
   city: string;
   country: string;
   region: string;

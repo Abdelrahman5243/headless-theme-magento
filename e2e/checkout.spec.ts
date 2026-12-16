@@ -34,9 +34,8 @@ test("guest can add to cart and reach a ready-to-place checkout", async ({ page 
   await page.getByLabel("Last name").fill("Tester");
   await page.getByLabel("Phone").fill("01000000000");
   await page.getByLabel("Street address").fill("1 Tahrir Square");
-  // Custom address fields of this Magento instance (optional).
-  await page.getByLabel("Building").fill("12");
-  await page.getByLabel("Landmark").fill("Next to the metro station");
+  // Optional second street line.
+  await page.getByLabel(/Apartment, building/).fill("Building 12, next to the metro station");
   await page.getByLabel("Country").selectOption("EG");
   await page.getByLabel("Region").selectOption({ label: "Cairo" });
   await page.getByLabel("City").fill("Cairo");

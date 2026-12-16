@@ -3,6 +3,7 @@
 import { useApolloClient, useMutation, useQuery } from "@apollo/client/react";
 import { CART_SESSION_ID } from "@/features/cart";
 import type { CartAddressInput, ShippingAddressInput } from "@/lib/graphql/generated/graphql";
+import { placeOrderErrorCode } from "../errors";
 import { PlaceOrderMutation } from "../mutations/place-order";
 import { SetPaymentMethodMutation } from "../mutations/set-payment-method";
 import { SetShippingAddressMutation } from "../mutations/set-shipping-address";
@@ -61,15 +62,22 @@ export function usePlaceOrder() {
   const [mutate, state] = useMutation(PlaceOrderMutation);
 
   async function placeOrder(): Promise<PlaceOrderResult> {
-    const { data } = await mutate({ variables: session });
-    const number = data?.placeOrder?.orderV2?.number;
+    let number: string | undefined;
+    try {
+      const { data } = await mutate({ variables: session });
+      number = data?.placeOrder?.orderV2?.number;
+    } catch (error) {
+      const errorCode = placeOrderErrorCode(error);
+      if (errorCode) return { errorCode };
+      throw error;
+    }
     if (number) {
       // The cart is gone server-side; drop it so the header count resets.
       client.cache.evict({ id: "Cart:{}" });
       client.cache.gc();
       return { orderNumber: number };
     }
-    return { errorCode: data?.placeOrder?.errors?.[0]?.code ?? "UNDEFINED" };
+    return { errorCode: "UNDEFINED" };
   }
   return { placeOrder, ...state };
 }

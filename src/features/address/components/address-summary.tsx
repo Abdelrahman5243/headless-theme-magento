@@ -4,17 +4,15 @@ import type { AddressConfig, AddressValues } from "../types";
 export function AddressSummary({ values, config }: { values: AddressValues; config: AddressConfig }) {
   const country = config.countries.find((c) => c.code === values.country);
   const region = country?.regions.find((r) => String(r.id) === values.region)?.name;
-  const details = [values.building, values.floor, values.apartment].filter(Boolean).join(" / ");
   return (
     <address className="not-italic">
       {values.firstname} {values.lastname}
       <br />
       {values.street}
-      {details && ` (${details})`}
-      {values.landmark && (
+      {values.streetDetails && (
         <>
           <br />
-          {values.landmark}
+          {values.streetDetails}
         </>
       )}
       <br />

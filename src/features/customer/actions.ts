@@ -1,6 +1,7 @@
 "use server";
 
 import { getCartId, setCartId, clearCartId } from "@/features/cart/services/cart-session";
+import { getServerEnv } from "@/lib/config/env";
 import { errorMessageKey } from "@/lib/errors/messages";
 import { isMagentoError, MAGENTO_ERROR_CATEGORY } from "@/lib/errors";
 import { magentoFetch } from "@/lib/graphql/server/magento-fetch";
@@ -90,7 +91,8 @@ export async function signIn(locale: string, values: SignInValues): Promise<Auth
 
 export async function register(locale: string, values: RegisterValues): Promise<AuthResult> {
   await assertLocale(locale);
-  const errors = validateRegister(values, await getPasswordRules(locale));
+  const withMobile = getServerEnv().MAGENTO_CUSTOMER_MOBILE;
+  const errors = validateRegister(values, await getPasswordRules(locale), withMobile);
   const [field] = Object.keys(errors) as (keyof RegisterValues)[];
   if (field) return { ok: false, error: errors[field]!, field };
 
@@ -111,7 +113,7 @@ export async function register(locale: string, values: RegisterValues): Promise<
         input: {
           firstname: values.firstname.trim(),
           lastname: values.lastname.trim(),
-          mobile: values.mobile.trim(),
+          ...(withMobile ? { mobile: values.mobile.trim() } : {}),
           email,
           password: values.password,
         },

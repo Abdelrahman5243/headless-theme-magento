@@ -16,10 +16,7 @@ export function emptyAddress(config: AddressConfig): AddressValues {
     lastname: "",
     telephone: "",
     street: "",
-    building: "",
-    floor: "",
-    apartment: "",
-    landmark: "",
+    streetDetails: "",
     city: "",
     country,
     region: "",
@@ -28,6 +25,10 @@ export function emptyAddress(config: AddressConfig): AddressValues {
 }
 
 const optional = (value: string) => value.trim() || undefined;
+
+/** Two lines at most: Magento's default limit (`customer/address/street_lines`). */
+const toStreetLines = (values: AddressValues) =>
+  [values.street.trim(), values.streetDetails.trim()].filter(Boolean);
 
 /** Form values -> cart address (checkout). */
 export function toCartAddressInput(
@@ -38,11 +39,7 @@ export function toCartAddressInput(
     firstname: values.firstname.trim(),
     lastname: values.lastname.trim(),
     telephone: values.telephone.trim(),
-    street: [values.street.trim()],
-    building_number: optional(values.building),
-    floor_number: optional(values.floor),
-    apartment_number: optional(values.apartment),
-    mark: optional(values.landmark),
+    street: toStreetLines(values),
     city: values.city.trim(),
     country_code: values.country,
     region_id: values.region ? Number(values.region) : undefined,
@@ -60,11 +57,7 @@ export function toCustomerAddressInput(
     firstname: values.firstname.trim(),
     lastname: values.lastname.trim(),
     telephone: values.telephone.trim(),
-    street: [values.street.trim()],
-    building_number: optional(values.building),
-    floor_number: optional(values.floor),
-    apartment_number: optional(values.apartment),
-    mark: optional(values.landmark),
+    street: toStreetLines(values),
     city: values.city.trim(),
     country_code: values.country as CountryCodeEnum,
     region: values.region ? { region_id: Number(values.region) } : undefined,
@@ -76,15 +69,13 @@ export function toCustomerAddressInput(
 
 /** Saved address -> form values (editing). */
 export function fromCustomerAddress(address: CustomerAddressFieldsFragment): AddressValues {
+  const [street = "", ...details] = (address.street ?? []).filter((line): line is string => Boolean(line));
   return {
     firstname: address.firstname ?? "",
     lastname: address.lastname ?? "",
     telephone: address.telephone ?? "",
-    street: (address.street ?? []).filter(Boolean).join(", "),
-    building: address.building_number ?? "",
-    floor: address.floor_number ?? "",
-    apartment: address.apartment_number ?? "",
-    landmark: address.mark ?? "",
+    street,
+    streetDetails: details.join(", "),
     city: address.city ?? "",
     country: address.country_code ?? "",
     region: address.region?.region_id ? String(address.region.region_id) : "",

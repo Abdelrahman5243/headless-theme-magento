@@ -1,6 +1,6 @@
 import { graphql } from "@/lib/graphql/generated";
 
-/** A saved customer address, including this Magento's custom fields. */
+/** A saved customer address. */
 export const CustomerAddressFieldsFragment = graphql(`
   fragment CustomerAddressFields on CustomerAddress {
     id
@@ -8,10 +8,6 @@ export const CustomerAddressFieldsFragment = graphql(`
     lastname
     telephone
     street
-    building_number
-    floor_number
-    apartment_number
-    mark
     city
     region {
       region_id

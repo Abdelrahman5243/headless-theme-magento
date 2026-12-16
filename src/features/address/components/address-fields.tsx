@@ -49,12 +49,7 @@ export function AddressFields({ config, values, errors, onChange, idPrefix = "ad
       </div>
       <TextField {...text("telephone")} label={t("telephone")} type="tel" autoComplete="tel" dir="ltr" />
       <TextField {...text("street")} label={t("street")} autoComplete="address-line1" />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <TextField {...text("building")} label={t("building")} />
-        <TextField {...text("floor")} label={t("floor")} />
-        <TextField {...text("apartment")} label={t("apartment")} />
-      </div>
-      <TextField {...text("landmark")} label={t("landmark")} />
+      <TextField {...text("streetDetails")} label={t("streetDetails")} autoComplete="address-line2" />
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
           {...field("country")}

@@ -8,10 +8,7 @@
   "region": "Region",
   "selectOption": "Select…",
   "postcode": "Postal code",
-  "building": "Building",
-  "floor": "Floor",
-  "apartment": "Apartment",
-  "landmark": "Landmark",
+  "streetDetails": "Apartment, building, floor or landmark (optional)",
   "validation": {
     "required": "This field is required."
   },

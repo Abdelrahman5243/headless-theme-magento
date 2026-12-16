@@ -49,7 +49,7 @@ export function OrderSummary({ cart }: { cart: CheckoutCartFieldsFragment }) {
           ({t("checkout.items", { count: cart.total_quantity })})
         </span>
       </h2>
-      <ul className="flex max-h-72 flex-col gap-3 overflow-y-auto">
+      <ul className="-mt-2 flex max-h-72 flex-col gap-3 overflow-y-auto pt-2">
         {items.map((item) => (
           <li key={item.uid} className="flex items-center gap-3">
             <div className="relative">
